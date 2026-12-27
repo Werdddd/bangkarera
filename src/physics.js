@@ -13,9 +13,10 @@ import {board} from './standings.js';
 import {crossed} from './race.js';
 import {choose} from './pilot.js';
 import {callSurge} from './surge.js';
+import {MAP} from './map.js';
 
 /* ---------- boat physics, collisions and checkpoints ---------- */
-const GATES=[[0,-45],[125,-150],[163,20],[0,20]];        // checkpoints, the last is the finish line
+const GATES=[...MAP.gates,[0,MAP.start]];        // checkpoints, the last is the finish line
 export function drive(o,steer,go,dt){                            // same physics for every boat
   const me=o===state.b,fx=-Math.sin(o.a),fz=-Math.cos(o.a),fw=o.vx*fx+o.vz*fz;
   o.w+=(steer*TUNE.turn*clamp(Math.abs(fw)/9,.25,1)*(fw<-1?-1:1)-o.w)*Math.min(1,TUNE.turnSnap*dt);
@@ -55,10 +56,10 @@ export function drive(o,steer,go,dt){                            // same physics
   if(Math.hypot(o.x-g[0],o.z-g[1])<11){o.gate++;if(o.gate===4){o.gate=0;
       if(me){if(state.mode==='race')crossed();else if(state.mode==='menu')state.b.lap=state.b.lap%3+1}
       else{o.lap++;if(o.lap>TUNE.laps&&!o.fin&&state.mode!=='menu'){o.fin=state.time;if(state.mode==='done')board()}}}
-    if(me&&o.gate===3&&state.mode==='race')callSurge();
     choose(o)}
   let rel=(arc(n)-FIN+LEN)%LEN;if(o.gate===0&&rel>LEN*.7)rel-=LEN;if(o.gate===3&&rel<LEN*.3)rel+=LEN;
   o.prog=(o.lap-1)*LEN+rel;
+  if(me&&state.mode==='race'&&o.gate>1&&rel>LEN-215&&o.waved!==o.lap){o.waved=o.lap;callSurge()}
 
   // sit on the same waves you see
   const e=(l,s)=>waveY(o.x+fx*l+sx*s,o.z+fz*l+sz*s,state.T),bow=e(2.4,0),st=e(-2.4,0),lf=e(0,-2),rt=e(0,2);

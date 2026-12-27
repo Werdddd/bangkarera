@@ -1,8 +1,9 @@
 import {TUNE} from './config.js';
 import {lerp,clamp} from './utils.js';
+import {MAP,CUTS} from './map.js';
 
-/* ---------- track: a real block in NBBS Kaunlaran, Navotas. tools/build_map.py has the same corners ---------- */
-export const CORNERS=[[0,55],[0,-118],[63,-118],[63,-85],[95,-85],[95,-150],[163,-150],[163,-85],[197,-85],[197,-45],[163,-45],[163,55]];
+/* ---------- track: real streets, from maps.json ---------- */
+export const CORNERS=MAP.corners,START=MAP.start;              // the finish line crosses x = 0 at z = START
 export const track=[];
 CORNERS.forEach((c,i)=>{
   const n=CORNERS.length,p=CORNERS[(i+n-1)%n],q=CORNERS[(i+1)%n],R=10;
@@ -15,8 +16,7 @@ CORNERS.forEach((c,i)=>{
 const line=(x0,z0,x1,z1)=>{const o=[],n=Math.ceil(Math.hypot(x1-x0,z1-z0)/3);for(let i=0;i<=n;i++)o.push([lerp(x0,x1,i/n),lerp(z0,z1,i/n)]);return o};
 export const PATHS=[
   {pts:track,hw:TUNE.halfWidth,closed:true},
-  {pts:line(163,-97,163,-33),hw:4.4},   // under the low bridge
-  {pts:line(51,-118,95,-118),hw:4.4}];   // over the low roofs
+  ...CUTS.map(c=>({pts:line(...c.line),hw:4.4}))];                // the two shortcuts, in racing order
 export function nearest(path,x,z){
   let b={d:1e9};const P=path.pts,n=P.length,m=path.closed?n:n-1;
   for(let i=0;i<m;i++){const a=P[i],c=P[(i+1)%n],dx=c[0]-a[0],dz=c[1]-a[1],l=dx*dx+dz*dz||1;
@@ -28,7 +28,7 @@ export function hug(x,z){let best=null;for(const p of PATHS){const n=nearest(p,x
 const cum=[0];for(let i=0;i<track.length;i++){const a=track[i],c=track[(i+1)%track.length];cum.push(cum[i]+Math.hypot(c[0]-a[0],c[1]-a[1]))}
 export const LEN=cum[track.length],arc=n=>cum[n.i]+Math.hypot(n.x-track[n.i][0],n.z-track[n.i][1]);
 export const along=s=>{s=((s%LEN)+LEN)%LEN;let i=0;while(cum[i+1]<s)i++;const a=track[i],c=track[(i+1)%track.length],l=cum[i+1]-cum[i],t=(s-cum[i])/l;return{x:lerp(a[0],c[0],t),z:lerp(a[1],c[1],t),tx:(c[0]-a[0])/l,tz:(c[1]-a[1])/l}};
-const cutRoute=(x0,z0,x1,z1)=>{const A=nearest(PATHS[0],x0,z0).i,B=nearest(PATHS[0],x1,z1).i;return{closed:true,pts:[...track.slice(0,A),...line(x0,z0,x1,z1),...track.slice(B+1)]}};
-export const ROUTES=[PATHS[0],cutRoute(50,-118,95,-118),cutRoute(163,-98,163,-32)],FIN=arc(nearest(PATHS[0],0,20));
+const cutRoute=(x0,z0,x1,z1)=>{const A=nearest(PATHS[0],x0,z0).i,B=nearest(PATHS[0],x1,z1).i,l=line(x0,z0,x1,z1);return{closed:true,pts:A<B?[...track.slice(0,A),...l,...track.slice(B+1)]:[...track.slice(B+1,A),...l]}};
+export const ROUTES=[PATHS[0],...CUTS.map(c=>cutRoute(...c.line))],FIN=arc(nearest(PATHS[0],0,START));
 // a spot s along the track, o to the side of its middle
 export const spot=(s,o)=>{const p=along(s);return[p.x-p.tz*o,p.z+p.tx*o]};

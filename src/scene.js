@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {renderer} from './renderer.js';
+import {BOX,MIDX,MIDZ} from './map.js';
 import {noise} from './surface.js';
 
 /* ---------- scene, light and sky ---------- */
@@ -9,10 +10,10 @@ export const cam=new THREE.PerspectiveCamera(65,1,.2,600);cam.layers.enable(1); 
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 scene.add(new THREE.HemisphereLight('#c9dcec','#7a6c55',1.75));
 export const SUN=new THREE.Vector3(-.5,.62,-.6).normalize();
-const MID=new THREE.Vector3(98,0,-48),sun=new THREE.DirectionalLight('#ffdcb0',3.6);
+const MID=new THREE.Vector3(MIDX,0,MIDZ),REACH=Math.max(BOX[2]-BOX[0],BOX[3]-BOX[1])/2+58,sun=new THREE.DirectionalLight('#ffdcb0',3.6);
 sun.position.copy(SUN).multiplyScalar(220).add(MID);sun.target.position.copy(MID);scene.add(sun,sun.target);
 // The town does not move, so its shadows are drawn once.
-sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-165,right:165,top:150,bottom:-150,near:20,far:420});sun.shadow.mapSize.setScalar(matchMedia('(pointer:coarse)').matches?2048:4096);sun.shadow.bias=-.0006;sun.shadow.normalBias=.12;
+sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-REACH,right:REACH,top:REACH*.9,bottom:-REACH*.9,near:20,far:430});sun.shadow.mapSize.setScalar(matchMedia('(pointer:coarse)').matches?2048:4096);sun.shadow.bias=-.0006;sun.shadow.normalBias=.12;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 export const uni={uT:{value:0},uL:{value:1},uS:{value:new THREE.Vector4(0,0,1,0)},uA:{value:0},
   uN:{value:noise},uF:{value:0},uQ:{value:1},                     // noise, drawing the reflection now, reflections on

@@ -10,4 +10,4 @@ function person(shirt){const m=new Mesher();
   m.ball(0,1.1,0,.25,.4,.17,shirt,12).tube([0,1.42,0],[0,1.58,0],.07,.065,'#a06a45').ball(0,1.72,0,.13,.165,.15,'#a06a45',12).ball(0,1.78,.03,.145,.135,.155,'#17120f',12);return m.geo(true)}
 const pg=['#ffd23f','#e0523f','#f4f1e6','#6bb39b'].map(person);
 export const crowd=[];
-fans.slice(0,22).forEach(([x,y,z,r],i)=>{for(let k=0;k<(i%2)+1;k++){const p=new THREE.Mesh(pg[(i+k)%4],plain);p.receiveShadow=true;p.position.set(x+Math.cos(r)*(k*1.1-.4),y,z-Math.sin(r)*(k*1.1-.4));p.rotation.y=r;p.userData={y,f:rr(5,8),o:rr(0,6)};crowd.push(p);scene.add(p)}});
+fans.filter((_,i)=>i%Math.max(1,Math.floor(fans.length/24))===0).slice(0,24).forEach(([x,y,z,r],i)=>{for(let k=0;k<(i%2)+1;k++){const p=new THREE.Mesh(pg[(i+k)%4],plain);p.receiveShadow=true;p.position.set(x+Math.cos(r)*(k*1.1-.4),y,z-Math.sin(r)*(k*1.1-.4));p.rotation.y=r;p.userData={y,f:rr(5,8),o:rr(0,6)};crowd.push(p);scene.add(p)}});

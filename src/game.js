@@ -12,12 +12,14 @@ import './particles.js';
 import './ghost.js';
 import './camera.js';
 import './input.js';
+import './picker.js';
 
 import {$} from './dom.js';
 import {renderer} from './renderer.js';
 import {TUNE,FUN,RIVALS} from './config.js';
 import {state,input} from './state.js';
 import {fmt} from './utils.js';
+import {MAP} from './map.js';
 import {hug} from './track.js';
 import {cam,uni} from './scene.js';
 import {lilies} from './floaters.js';
@@ -49,5 +51,5 @@ function frame(t){requestAnimationFrame(frame);if(held)return;const raw=(t-last)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)AC?.suspend();else if(AC&&state.mode!=='menu')AC.resume()});
 if(ghostTime())$('lead').textContent+=` Your ghost is waiting: ${fmt(ghostTime())}.`;
 $('start').disabled=false;$('start').textContent='Start race';
-window.bangka={TUNE,FUN,RIVALS,get s(){return{b:state.b,level:state.level,time:state.time,laps:state.laps,mode:state.mode,surge:state.surge,ride:state.ride,drift:state.drift,place:place(),slack:hug(state.b.x,state.b.z).slack}},input,hold(v){held=v},step,draw,hud,begin,pilot,callSurge,ghostAt,gap,ghostTime,useItem,showItem,slicks,throws,lilies,boxes,put(x,z,a,l,p){state.b.x=x;state.b.z=z;state.b.a=a;state.level=l;state.b.lap=p;state.b.vx=state.b.vz=0;state.snap=true},info:renderer.info};
+window.bangka={MAP,TUNE,FUN,RIVALS,get s(){return{b:state.b,level:state.level,time:state.time,laps:state.laps,mode:state.mode,surge:state.surge,ride:state.ride,drift:state.drift,place:place(),slack:hug(state.b.x,state.b.z).slack}},input,hold(v){held=v},step,draw,hud,begin,pilot,callSurge,ghostAt,gap,ghostTime,useItem,showItem,slicks,throws,lilies,boxes,put(x,z,a,l,p){state.b.x=x;state.b.z=z;state.b.a=a;state.level=l;state.b.lap=p;state.b.vx=state.b.vz=0;state.snap=true},info:renderer.info};
 requestAnimationFrame(t=>{last=t;frame(t)});

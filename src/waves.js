@@ -35,5 +35,5 @@ const waterMat=new THREE.ShaderMaterial({transparent:true,uniforms:{...uni,fogC:
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
    }`});
-export const water=new THREE.Mesh(new THREE.PlaneGeometry(440,440,180,180).rotateX(-Math.PI/2),waterMat);
+export const water=new THREE.Mesh(new THREE.PlaneGeometry(620,620,220,220).rotateX(-Math.PI/2),waterMat);
 water.frustumCulled=false;water.layers.set(1);scene.add(water);

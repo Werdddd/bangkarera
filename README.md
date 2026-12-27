@@ -2,7 +2,7 @@
 
 A 3D browser racing game: painted bangkas racing through flooded streets in Navotas. The tide rises every lap, so the fastest route keeps changing.
 
-**Status:** playable prototype. One boat, one track, three rivals.
+**Status:** playable prototype. One boat, five maps, three rivals.
 
 ## Run it
 
@@ -39,7 +39,19 @@ The boat drives forward by itself.
 - **Ghost:** your fastest recorded race comes back as a see-through boat. The number above the clock shows how far ahead (−) or behind (+) you are, in seconds. It is saved in your browser.
 - **Power-ups** (from balikbayan boxes): tabo splashes a rival's view, bangus leaves a slippery trail, walis tingting sweeps debris and blocks a tabo.
 
-The race runs on a real block in NBBS Kaunlaran, Navotas, along Kanduli, Langaray and Dalag streets, with real building outlines from OpenStreetMap. It is 15% larger than life and the streets are wider so boats fit. The shortcuts, colors, heights of most houses, and houses in the map's gaps are made up.
+## Maps
+
+Pick a barangay in the menu. Each keeps its own best time and ghost.
+
+| Map | Look for |
+| --- | --- |
+| Kaunlaran | Riverside streets named after fish |
+| Sipac-Almacen | Navotas City Hall at the end of A. Santiago Street |
+| San Jose | San Jose de Navotas Church and its churchyard |
+| Tanza | M/S Noah, the ship-shaped building on Sampaguita Street |
+| San Roque | San Roque Church at the end of the start straight |
+
+Streets and building outlines are real, from OpenStreetMap. Streets are widened and straightened a little so boats fit. The shortcuts, some side lanes, wall colors, most heights, and houses in the map's gaps are made up. Some landmarks were moved a short way so you can see them from the race.
 
 Map data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright). To rebuild it, run `python3 tools/build_map.py`.
 

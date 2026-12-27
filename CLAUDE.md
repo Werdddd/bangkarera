@@ -17,7 +17,9 @@
 - `main.js`: checks for WebGL (`renderer.js`), then loads `game.js`, which has the frame loop and `window.bangka`, the debug handle used by the test.
 - `config.js`: `TUNE` (boat physics, laps, water levels), `FUN` (drift, near miss, surge), `POWER` (power-ups), `RIVALS` (names, colors, pace, style).
 - `state.js`: `state`, everything that changes during a race and is shared (`state.b` is your boat, `state.level` the water), and `input`.
-- `navotas.js`: the real buildings and street names, made by `tools/build_map.py` from OpenStreetMap. Do not edit by hand.
+- `maps.json`: every map: corners, shortcuts (`cuts`, in racing order), checkpoints, landmark, and where it is in the real world. `map.js`: which one is chosen, and helpers. `picker.js`: the menu buttons. Changing the map reloads the page.
+- `houses.js`: the real buildings and street names for each map, made by `tools/build_map.py` from OpenStreetMap. Do not edit by hand; run the tool after changing `maps.json`.
+- `landmarks.js`: City Hall, San Jose Church, M/S Noah and San Roque Church, modelled after photos.
 - `track.js`: `CORNERS`, `PATHS`, `ROUTES`: the track, the two shortcuts, and the routes rivals can follow.
 - `waves.js`: `WAVES`, `waveY()`, `surgeY()`: one wave formula used by both the JavaScript and the shaders. Change them together or boats stop matching the water.
 - `surface.js`: the noise picture used by walls, water and clouds. `mirror.js`: water reflections.
@@ -30,7 +32,8 @@
 
 ## Gotchas
 
-- The track is a real block in NBBS Kaunlaran (Kanduli, Langaray and Dalag streets). `CORNERS` and `PATHS` in `track.js` and `LOOP` and `CUTS` in `tools/build_map.py` must match.
+- Tracks are real Navotas streets, gently straightened to run along x and z. Street sides must stay parallel to the axes: collisions use upright boxes.
+- To add a map: add it to `maps.json`, run `tools/build_map.py`, then `tests/simulate.py`. The start straight must be x = 0, heading to -z.
 - The menu must show the OpenStreetMap credit. Its license requires it.
 - Town shadows are drawn once at load. Anything that moves does not cast one; boats get a dark patch in the water shader (`uB`).
 - Layer 1 is for things the water does not reflect.
@@ -41,7 +44,7 @@
 - The best time is saved in localStorage as `bangka-best`. Keep the key.
 - The clips in `src/audio/` come from a song the owner says they have permission to use. Never commit the full song. The clips are cut to exact 1.6 s bars with 0.25 s of padding on both sides; `music.js` depends on that.
 - Connect new sounds to `bus`, not `master`, so the limiter catches them.
-- The ghost is saved as `bangka-ghost`. Raise `V` in `ghost.js` when the track changes, or old ghosts drive through the new walls.
+- The ghost is saved as `bangka-ghost`. Maps after the first add their id to both keys (`slot()` in `map.js`). Raise `V` in `ghost.js` when a track changes, or old ghosts drive through the new walls.
 
 ## Not verified
 

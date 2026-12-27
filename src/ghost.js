@@ -3,6 +3,7 @@ import {TUNE} from './config.js';
 import {clamp,lerp,wrap} from './utils.js';
 import {state} from './state.js';
 import {LEN} from './track.js';
+import {slot} from './map.js';
 import {scene,cam} from './scene.js';
 import {waveY} from './waves.js';
 import {bangka,nameTag,sizeTag} from './boats.js';
@@ -10,7 +11,7 @@ import {bangka,nameTag,sizeTag} from './boats.js';
 /* ---------- ghost: your fastest recorded race, replayed as a see-through boat ---------- */
 // Saved as {v,time,d}. d holds x, z, angle and distance covered (all times 100), ten times a second.
 // Raise V when the track changes, so old ghosts do not drive through the new walls.
-const KEY='bangka-ghost',V=2,HZ=10,W=4;
+const KEY=slot('bangka-ghost'),V=2,HZ=10,W=4;
 let ghost=null,rec=[],seek=0;
 try{ghost=ready(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 

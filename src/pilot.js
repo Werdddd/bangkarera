@@ -3,9 +3,13 @@ import {lerp,clamp,wrap} from './utils.js';
 import {state} from './state.js';
 import {ROUTES,nearest,PATHS} from './track.js';
 import {JEEPS} from './town.js';
+import {CUTS,inside} from './map.js';
 
 /* ---------- rival steering and route choice ---------- */
+const isOpen=(c,l)=>c.kind==='roofs'?l>=ROOFS_OPEN:l<=BRIDGE_CLOSES;
 export function pilot(o){                                        // steers a rival, and your boat behind the menu
+  // a gamble on a closed shortcut ends at its entrance: take the long way instead of trying again and again
+  if(o.route){const c=CUTS[o.route-1],[x,z]=c.at(c.edge[0]);if(!isOpen(c,state.level)&&!inside(c,o.x,o.z)&&Math.hypot(o.x-x,o.z-z)<11)o.route=0}
   const P=ROUTES[o.route].pts,N=P.length,n=nearest(ROUTES[o.route],o.x,o.z),sp=Math.hypot(o.vx,o.vz);
   const ahead=d=>{let i=n.i,l=-Math.hypot(n.x-P[i][0],n.z-P[i][1]);for(;;){const a=P[i%N],c=P[(i+1)%N],e=Math.hypot(c[0]-a[0],c[1]-a[1])||.01;if(l+e>=d){const t=(d-l)/e;return{x:lerp(a[0],c[0],t),z:lerp(a[1],c[1],t),tx:(c[0]-a[0])/e,tz:(c[1]-a[1])/e}}l+=e;i++}};
   const q=ahead(5+sp*.2),far=ahead(7+sp*.55);let off=o.lane||0,go=1;
@@ -19,5 +23,5 @@ export function pilot(o){                                        // steers a riv
 export function choose(o){                                       // pick the long way or a shortcut
   const want=TUNE.level[Math.min(state.b.lap,3)-1];o.route=0;
   const k=o.gate===1?1:o.gate===2?2:0;if(!k)return;
-  const open=k===1?Math.max(state.level,want)>=ROOFS_OPEN:Math.max(state.level,want)<=BRIDGE_CLOSES;
+  const open=isOpen(CUTS[k-1],Math.max(state.level,want));
   if(open?Math.random()<(o.cut||0)||state.b.prog-o.prog>18:o.style==='gamble'&&Math.random()<.25)o.route=k}

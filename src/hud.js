@@ -3,12 +3,13 @@ import {POWER,FUN,RIVALS} from './config.js';
 import {clamp,fmt} from './utils.js';
 import {state} from './state.js';
 import {track,PATHS} from './track.js';
+import {BOX,MIDX,MIDZ,CUTS} from './map.js';
 import {boxes} from './powerups.js';
 import {ORD,place} from './standings.js';
 import {gap,ghostAt} from './ghost.js';
 
 /* ---------- HUD ---------- */
-const mg=$('map').getContext('2d'),mx=x=>(x+10)*.95+9,mz=z=>(z+160)*.95+10,marks=[...document.querySelectorAll('#tide span')];
+const mg=$('map').getContext('2d'),SC=Math.min(192/(BOX[2]-BOX[0]),198/(BOX[3]-BOX[1])),mx=x=>108+(x-MIDX)*SC,mz=z=>112+(z-MIDZ)*SC,marks=[...document.querySelectorAll('#tide span')];
 export function hud(){
   $('splash').style.opacity=clamp(state.b.blind*1.4,0,.86);$('splash').style.transform=`translateY(${(POWER.blind-state.b.blind)*3}%)`;
   $('place').textContent=ORD[place()-1];$('boostbar').classList.toggle('hot',state.drift>FUN.driftMin||state.b.burst>0);
@@ -19,7 +20,7 @@ export function hud(){
   const g=mg;g.clearRect(0,0,216,224);g.lineCap=g.lineJoin='round';
   const P=(p,w,c,cl)=>{g.beginPath();p.forEach((q,i)=>g[i?'lineTo':'moveTo'](mx(q[0]),mz(q[1])));cl&&g.closePath();g.lineWidth=w;g.strokeStyle=c;g.stroke()};
   P(track,17,'#0d3338',1);P(track,10,'#fff8ea',1);
-  P(PATHS[1].pts.slice(4,-4),7,state.bA?'#35c486':'#d8392b');P(PATHS[2].pts.slice(4,-4),7,state.bB?'#35c486':'#d8392b');
+  CUTS.forEach((c,i)=>P(PATHS[i+1].pts.slice(4,-4),7,(c.kind==='bridge'?state.bA:state.bB)?'#35c486':'#d8392b'));
   g.fillStyle='#c0762f';for(const q of boxes)if(q.off<=0)g.fillRect(mx(q.x)-2.5,mz(q.z)-2.5,5,5);
   const h=ghostAt();if(h){g.beginPath();g.arc(mx(h.x),mz(h.z),6,0,7);g.fillStyle='#bdf1f4b0';g.fill();g.lineWidth=2.5;g.strokeStyle='#0d3338';g.stroke()}
   for(const v of RIVALS){g.beginPath();g.arc(mx(v.x),mz(v.z),6.5,0,7);g.fillStyle=v.hull;g.fill();g.lineWidth=2.5;g.strokeStyle='#fff';g.stroke()}

@@ -13,6 +13,7 @@ import {drawGhost} from './ghost.js';
 import {drums,lilies,fish} from './floaters.js';
 import {broomGeo,boxes,slicks,throws} from './powerups.js';
 import {NP,pv,pp,pa,pGeo} from './particles.js';
+import {BRIDGE,MIDX,MIDZ} from './map.js';
 import {hum} from './sound.js';
 import {music} from './music.js';
 import {mirror} from './mirror.js';
@@ -43,7 +44,7 @@ export function draw(dt){
   camA=state.snap?state.b.a:camA+wrap(state.b.a-camA)*(1-Math.exp(-5.5*dt));
   let cx=state.b.x+Math.sin(camA)*dist,cz=state.b.z+Math.cos(camA)*dist;const h=hug(cx,cz);
   if(h.slack<.9){const d=h.d||1;cx=h.x+(cx-h.x)/d*(h.hw-.9);cz=h.z+(cz-h.z)/d*(h.hw-.9)}
-  const under=Math.abs(state.b.x-163)<5&&Math.abs(state.b.z+70)<13&&state.level<BRIDGE_CLOSES;
+  const under=BRIDGE.off(state.b.x,state.b.z)<5&&BRIDGE.edge.some(e=>Math.abs(BRIDGE.along(state.b.x,state.b.z)-e)<12)&&state.level<BRIDGE_CLOSES;
   cp.set(cx,state.level+(under?1.75:hi)+surgeY(cx,cz)*.8,cz);cam.position.lerp(cp,state.snap?1:1-Math.exp(-9*dt));
   look.set(state.b.x-Math.sin(state.b.a)*5,state.level+(state.mode==='race'||state.mode==='count'?1.5:tall?.9:1.6),state.b.z-Math.cos(state.b.a)*5);cam.lookAt(look);
   if(state.shake&&!calm)cam.position.x+=(Math.random()-.5)*state.shake*.35,cam.position.y+=(Math.random()-.5)*state.shake*.35;
@@ -52,7 +53,7 @@ export function draw(dt){
   if(streak.visible){const kx=Math.max(.75,cam.aspect);for(let i=0;i<NS;i++){const q=sq[i];q.z+=sp*2*dt;if(q.z>-1){q.z=-16-Math.random()*8;q.a=Math.random()*6.28}
       const x=Math.cos(q.a)*q.r*2.6*kx,y=Math.sin(q.a)*q.r*2.6;sl.set([x,y,q.z,x,y,q.z-1.2-so*3],i*6)}sGeo.attributes.position.needsUpdate=true}
 cam.updateProjectionMatrix();state.snap=false;
-  sky.position.copy(cam.position);water.position.set(98,state.level,-48);
+  sky.position.copy(cam.position);water.position.set(MIDX,state.level,MIDZ);
   [state.b,...RIVALS].forEach((o,i)=>uni.uB.value[i].set(o.x,o.z,Math.sin(o.a),Math.cos(o.a)));mirror();
   renderer.render(scene,cam);
   hum(dt,sp,rush,fans);music();
