@@ -1,5 +1,5 @@
 import {$} from './dom.js';
-import {FUN,TUNE} from './config.js';
+import {FUN,TUNE,POWER} from './config.js';
 import {clamp} from './utils.js';
 import {state,input,rivals} from './state.js';
 import {hug} from './track.js';
@@ -34,16 +34,16 @@ export function step(dt){
   if(racing&&Math.abs(steer)>.9&&Math.abs(state.b.w)>1.2&&sp>12)state.drift+=dt;
   else{if(racing&&state.drift>FUN.driftMin&&!back){state.b.burst=FUN.driftBurst*(state.drift>1?1.4:1);pop(state.drift>1?'Super drift!':'Drift!');tone(300,900,.28,'sawtooth',.12)}state.drift=0}
   state.b.burst=Math.max(0,state.b.burst-dt);
-  const useB=racing&&input.boost&&state.b.boost>.01&&!back&&state.b.spin<=0;if(useB)state.b.boost=Math.max(0,state.b.boost-TUNE.boostUse*dt);
-  state.b.on=useB||(state.b.burst>0&&!back);
-  const n=drive(state.b,state.b.spin>0?0:steer,hold?0:state.b.spin>0?.25:auto?ap.go:back?-.7:state.b.on?TUNE.boostThrust:1,dt);
+  const useB=racing&&input.boost&&state.b.boost>.01&&!back&&state.b.spin<=0&&state.b.turbo<=0;if(useB)state.b.boost=Math.max(0,state.b.boost-TUNE.boostUse*dt);
+  state.b.on=useB||((state.b.burst>0||state.b.turbo>0)&&!back);
+  const n=drive(state.b,state.b.spin>0?0:steer,hold?0:state.b.spin>0?.25:auto?ap.go:back?-.7:(state.b.on?TUNE.boostThrust:1)*(state.b.dim>0?POWER.dimPower:1),dt);
 
   if(state.mode==='race'&&racing)record();
 
   // rivals: same engine, small help when behind and a little less when ahead
   const them=rivals(),P=PACE[auto?'normal':SET.rivals];
   for(const v of them){const a=pilot(v),gap=auto?0:clamp((state.b.prog-v.prog)/45,-1,1);
-    if(v.blind>0){a.steer=clamp(a.steer+Math.sin(state.T*5+v.lane)*.55,-1,1);a.go*=.62}if(v.spin>0){a.steer=0;a.go=.25}
+    if(v.blind>0){a.steer=clamp(a.steer+Math.sin(state.T*5+v.lane)*.55,-1,1);a.go*=.62}if(v.turbo>0)a.go*=1.45;if(v.dim>0)a.go*=POWER.dimPower;if(v.spin>0){a.steer=0;a.go=.25}
     drive(v,hold?0:a.steer*1.3,hold?0:a.go*P.speed*(v.pace+gap*v.help*(gap<0?.8*P.wait:P.chase)),dt)}
   for(let i=0;i<them.length;i++){bump(state.b,them[i]);for(let j=i+1;j<them.length;j++)bump(them[i],them[j])}
 

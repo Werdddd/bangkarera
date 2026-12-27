@@ -7,11 +7,13 @@ import {BOX,MIDX,MIDZ,CUTS} from './map.js';
 import {boxes} from './powerups.js';
 import {ORD,place} from './standings.js';
 import {SET} from './settings.js';
+import {reel} from './reel.js';
 import {gap,ghostAt} from './ghost.js';
 
 /* ---------- HUD ---------- */
 const mg=$('map').getContext('2d'),SC=Math.min(192/(BOX[2]-BOX[0]),198/(BOX[3]-BOX[1])),mx=x=>108+(x-MIDX)*SC,mz=z=>112+(z-MIDZ)*SC,marks=[...document.querySelectorAll('#tide span')];
 export function hud(){
+  reel();
   $('hud').classList.toggle('quiet',state.mode==='intro');
   $('splash').style.opacity=clamp(state.b.blind*1.4,0,.86);$('splash').style.transform=`translateY(${(POWER.blind-state.b.blind)*3}%)`;
   $('place').textContent=state.solo?'':ORD[place()-1];$('boostbar').classList.toggle('hot',state.drift>FUN.driftMin||state.b.burst>0);

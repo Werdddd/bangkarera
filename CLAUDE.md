@@ -28,7 +28,7 @@
 - `mesher.js`: `Mesher` builds the geometry; `mat()` picks the surface that `townMat` weathers. `town.js`: the whole town as one mesh, to keep draw calls low, and `solids`, obstacles with an `on()` test that depends on the water level.
 - `hulls.js`: `HULLS`, the boats you can choose. `riders.js`: `RIDERS`, the people. Add an entry to either list and it shows up in the menu. `sculpt.js`: melts simple shapes into smooth bodies. `finish.js`: the surfaces (`M`) of boats and riders. `boats.js`: puts them together (`setRide()`, `PICK`). `garage.js`: the camera on the choosing screens and the opening shot.
 - `scene.js`, `signs.js`, `crowd.js`, `floaters.js`, `powerups.js` (models), `particles.js`: the rest of what you see.
-- `physics.js`: `drive()`, physics for every boat. `pilot.js`: rival steering. `powers.js`: power-up effects. `surge.js`: the surge wave. `race.js`: reset, laps, finish.
+- `physics.js`: `drive()`, physics for every boat. `pilot.js`: rival steering. `powers.js`: power-up effects, and `ODDS`, the chances by race position. `reel.js`: the spinning picker at the top. `surge.js`: the surge wave. `race.js`: reset, laps, finish.
 - `ghost.js`: records your race, replays the fastest one as a see-through boat, and works out the time gap.
 - `step.js`: one 1/60 s tick. `camera.js`: `draw()`, camera and rendering. `hud.js`, `messages.js`, `standings.js`, `input.js`: interface.
 - `sound.js`: motor, water, crowd and effects. All made in code. `music.js`: plays two song clips from `src/audio/` (beat and chorus) plus claps made in code, and picks what plays each lap.
@@ -45,6 +45,7 @@
 - A module cannot reassign a variable it imported. If two modules need to write a value, put it on `state`.
 - A blocked shortcut must start flush with the street edge. A gap there traps boats.
 - Run `python3 tests/simulate.py` after changing physics, the track or rivals.
+- To add a power-up: icon, label and note in `powerups.js`, chances in `ODDS`, effect in `useItem()`. Add it to `ALONE` only if it is useful with no rivals. Attacks must go through `blocked()` and, when aimed at the player, `rested()`.
 - Boats only look different. Physics is the same for all, so best times and ghosts stay fair. The choice is saved as `bangka-ride`.
 - Every rider sits at `SEAT` with a hand at `GRIP` (`riders.js`), so any rider fits any boat. New hulls must keep the seat and tiller there.
 - `sculpt()` cannot make walls thinner than about one cell: they come out torn. Keep hats and sleeves solid.

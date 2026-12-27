@@ -151,3 +151,17 @@ a:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(max-height:480px) and (min-width:560px){
   #s-title{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;align-items:center;justify-items:center;gap:8px 20px}#s-title h1{margin:0;width:min(100%,100vh)}#s-title nav{margin:0}#s-title .credit{grid-column:1/-1}
   .map svg,.show .steps{display:none}.show header h2{max-width:48vw;font-size:18px}.show #riders img{aspect-ratio:1.9!important;object-position:50% 38%}}
+
+/* the power-up reel */
+#reel{left:50%;top:14px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;text-align:center;width:max-content;max-width:min(300px,44vw);z-index:1}
+.slot{width:92px;height:92px;border-radius:22px;border:5px solid var(--yel);background:linear-gradient(#071029,#24407c 50%,#071029);overflow:hidden;box-shadow:0 0 0 4px var(--ink),0 8px 18px #0006}
+#strip{will-change:transform}#strip svg{display:block;width:82px;height:82px;padding:11px}
+#reelname{font:400 24px/1 Bungee,Impact,sans-serif;color:var(--yel);-webkit-text-stroke:.18em var(--ink);paint-order:stroke fill;margin-top:8px}#reelnote{background:var(--ink);border-radius:9px;padding:4px 10px;font-size:14px;line-height:1.3;margin-top:5px}#reelnote:empty{display:none}
+#reel.won .slot{animation:land .45s cubic-bezier(.2,1.6,.4,1)}@keyframes land{0%{transform:scale(.82)}45%{transform:scale(1.2);box-shadow:0 0 0 4px var(--ink),0 0 34px 12px #ffc928}100%{transform:none}}
+@media(min-width:901px){#coach:not([hidden])~#reel{top:140px}}
+@media(max-width:900px){#reel{top:68px}.slot{width:76px;height:76px;border-width:4px}#strip svg{width:68px;height:68px;padding:9px}#reelname{font-size:19px}#reelnote{font-size:12.5px}}
+@media(max-width:480px){#reel{max-width:42vw}}
+@media(max-height:480px){#reel{top:12px}#coach:not([hidden])~#reel{top:104px}}
+#item.spin{opacity:1;border-color:var(--yel);animation:blink .3s steps(2) infinite}@keyframes blink{50%{background:#24407c}}
+/* tall phones: the reel's text goes below the tide gauge, map and place */
+@media (max-width:560px) and (orientation:portrait){#reel{max-width:66vw}#reelname,#reelnote{position:relative;top:102px}}

@@ -9,4 +9,6 @@ export const RIVALS=[ // pace: 1 = same engine as yours. help: how strongly each
   {name:'Tsamba',boat:'klasiko',rider:'liza',hull:'#2f8f5b',trim:'#ffd23f',shirt:'#f29ab2',style:'gamble',pace:1.03,help:.32,lane:0,mass:1,cut:1}];
 export const FUN={driftMin:.5,driftBurst:.75,nearMiss:.2,skim:.09,surgeSpeed:31,surgePush:15,surgeHeight:1.7};
 
-export const POWER={blind:2.4,spin:.95,sweep:4.5,slickLife:16,boxBack:6,aimAhead:60,aimBehind:35,restBetweenHits:7};
+// seconds, metres and strength of the power-ups. reel: how long the box takes to choose. loud: reach of the videoke
+export const POWER={blind:2.4,spin:.95,sweep:4.5,slickLife:16,boxBack:6,aimAhead:60,aimBehind:35,restBetweenHits:7,
+  reel:1.9,turbo:2.3,shield:10,dim:2.4,dimPower:.5,loud:17,shove:13};

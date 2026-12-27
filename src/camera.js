@@ -11,7 +11,7 @@ import {crowd} from './crowd.js';
 import {boat,sizeTag,lean} from './boats.js';
 import {drawGhost} from './ghost.js';
 import {drums,lilies,fish} from './floaters.js';
-import {broomGeo,boxes,slicks,throws} from './powerups.js';
+import {broomGeo,payongGeo,videokeGeo,boxes,slicks,throws} from './powerups.js';
 import {NP,pv,pp,pa,pGeo} from './particles.js';
 import {BRIDGE,MIDX,MIDZ} from './map.js';
 import {SET} from './settings.js';
@@ -21,6 +21,9 @@ import {mirror} from './mirror.js';
 
 /* ---------- camera and drawing ---------- */
 let camA=0,pull=0;const brooms=[0,1,2,3].map(()=>{const m=new THREE.Mesh(broomGeo,plain);m.scale.setScalar(2);m.rotation.order='YXZ';m.visible=false;scene.add(m);return m});
+// what a boat carries: the umbrella (see-through on yours, so you can see the road) and the videoke machine
+const extras=[boat,...RIVALS.map(v=>v.mesh)].map((b,i)=>{const mat=i?plain:plain.clone();if(!i){mat.transparent=true;mat.opacity=.5}const payong=new THREE.Mesh(payongGeo,mat),videoke=new THREE.Mesh(videokeGeo,plain);payong.position.set(0,2.2,1.06);videoke.position.set(0,.45,-1.2);payong.visible=videoke.visible=false;b.add(payong,videoke);return{payong,videoke}});
+const ring=new THREE.Mesh(new THREE.TorusGeometry(1,.035,6,64).rotateX(Math.PI/2).scale(1,9,1),new THREE.MeshBasicMaterial({color:'#ffc928',transparent:true,depthWrite:false,fog:false}));ring.visible=false;ring.layers.set(1);scene.add(ring);
 const NS=46,sl=new Float32Array(NS*6),sq=[];for(let i=0;i<NS;i++)sq.push({a:Math.random()*6.28,r:rr(1,1.8),z:-Math.random()*22});
 const sGeo=new THREE.BufferGeometry();sGeo.setAttribute('position',new THREE.BufferAttribute(sl,3));
 const streak=new THREE.LineSegments(sGeo,new THREE.LineBasicMaterial({color:'#fffdf2',transparent:true,opacity:0,depthTest:false,depthWrite:false,fog:false}));streak.frustumCulled=false;streak.renderOrder=9;streak.layers.set(1);cam.add(streak);scene.add(cam);
@@ -31,8 +34,13 @@ export function draw(dt){
   [state.b,...RIVALS].forEach((o,i)=>{const m=brooms[i];m.visible=o.sweep>0;if(m.visible){const k=Math.sin(state.T*13);m.position.set(o.x-Math.sin(o.a)*2,o.y+1.9,o.z-Math.cos(o.a)*2);m.rotation.set(-.3,o.a+k*1.15,0)}});
   for(const q of boxes){q.o.visible=q.off<=0&&state.boxes;q.o.position.set(q.x,state.level+.85+Math.sin(state.T*2+q.x)*.14,q.z);q.o.rotation.set(.12,state.T*.9+q.x,.1)}
   for(const q of slicks){q.o.position.set(q.x,state.level+waveY(q.x,q.z,state.T)+.2,q.z);q.o.rotation.y=q.r;const k=Math.min(1,q.age*4,q.life*2);q.o.scale.set(k,1,k)}
-  for(const q of throws){q.o.position.set(q.x,q.y||state.level,q.z);q.o.rotation.set(state.T*11,state.T*3,0)}
+  for(const q of throws){q.o.position.set(q.x,q.y||state.level,q.z);q.k==='tabo'?q.o.rotation.set(state.T*11,state.T*3,0):q.o.rotation.set(.25,state.T*17,0)}
   for(const v of RIVALS){lean(v.mesh,v,dt);v.mesh.position.set(v.x,v.y,v.z);v.mesh.rotation.set(v.pitch,v.a+twirl(v),v.roll);v.tag.position.set(v.x,v.y+3.3,v.z);sizeTag(v.tag,Math.hypot(v.x-cam.position.x,v.z-cam.position.z))}
+  [state.b,...RIVALS].forEach((o,i)=>{const e=extras[i],u=e.payong,s=o.shield,v=e.videoke;u.visible=s>0;if(s>0){const k=Math.min(1,(POWER.shield-s)*5);u.scale.setScalar(s<2&&Math.sin(state.T*18)>.4?.9:k);u.rotation.y=state.T*.8}
+    v.visible=o.loud>0;if(o.loud>0)v.scale.setScalar(Math.min(1,o.loud*5,(1.3-o.loud)*8)*(1+.12*Math.sin(state.T*30)))});
+  const w=state.blast;ring.visible=!!w;if(w){const r=Math.min(w.t*30,POWER.loud+2);ring.scale.set(r,1,r);ring.position.set(w.x,state.level+.7,w.z);ring.material.opacity=.75*clamp(1-w.t*30/(POWER.loud+4),0,1)}
+  // a brownout darkens your whole view
+  const dark=state.b.dim>0?.3:RIVALS.some(v=>v.dim>POWER.dim-.5)?.6:1;renderer.toneMappingExposure=lerp(renderer.toneMappingExposure,1.05*dark*(state.b.dim>0&&Math.sin(state.T*37)>.93?1.7:1),Math.min(1,9*dt));
   const away=state.solo||state.mode==='garage';for(const v of RIVALS){v.mesh.visible=!away;if(away)v.tag.visible=false}
   drawGhost();
   for(const d of drums)d.o.visible=state.mode!=='garage',d.o.position.set(d.x,state.level+waveY(d.x,d.z,state.T)+.12,d.z),d.o.rotation.set(Math.sin(state.T*1.3+d.X)*.15,0,Math.cos(state.T*1.1+d.Z)*.15);

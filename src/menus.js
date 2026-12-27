@@ -12,7 +12,7 @@ import {garage,leaveGarage} from './garage.js';
 import {audio,volumes,tone} from './sound.js';
 import {begin,quit,skipIntro} from './race.js';
 import {skipCoach} from './coach.js';
-import {ICON,LABEL} from './powerups.js';
+import {ICON,LABEL,NOTE,KINDS} from './powerups.js';
 
 /* ---------- everything you can press outside the race ---------- */
 const PIC=import.meta.glob('./img/*.webp',{eager:true,query:'?url',import:'default'}),pic=n=>PIC[`./img/${n}.webp`];
@@ -65,7 +65,7 @@ for(const b of document.querySelectorAll('[data-back]'))b.onclick=back;
 for(const b of document.querySelectorAll('[data-open]'))b.onclick=()=>{from=screen();show(b.dataset.open)};
 
 /* controls */
-$('powerlist').innerHTML=Object.entries({tabo:'Splash the rival ahead so they cannot see.',bangus:'Drop slippery fish behind you.',walis:'Sweep debris away and block a splash.'}).map(([k,t])=>`<li><svg viewBox="0 0 48 44" aria-hidden="true">${ICON[k]}</svg><span><b>${LABEL[k]}</b> ${t}</span></li>`).join('');
+$('powerlist').innerHTML=KINDS.map(k=>`<li><svg viewBox="0 0 48 44" aria-hidden="true">${ICON[k]}</svg><span><b>${LABEL[k]}</b> ${NOTE[k]}.</span></li>`).join('');
 on('controls',()=>{const t=document.body.classList.contains('touch');$('s-controls').classList.toggle('bytouch',t);$('trycoach').hidden=from==='pause'});
 $('trycoach').onclick=()=>{save({kind:'practice'});go()};
 

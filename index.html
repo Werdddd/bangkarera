@@ -78,7 +78,7 @@
         <li><b>Go close.</b> Skim walls and squeeze past jeepneys.</li>
         <li><b>Grab bangus.</b> Drive through the golden rings.</li>
         <li><b>Ride the surge.</b> When the siren sounds, catch the wave.</li></ul></div>
-      <div class="panel"><h3>Power-ups</h3><p>Drive into a balikbayan box to get one.</p><ul class="icons" id="powerlist"></ul></div>
+      <div class="panel"><h3>Power-ups</h3><p>Drive into a balikbayan box. The reel spins and picks one for you. Press the power-up button to stop it sooner.</p><ul class="icons" id="powerlist"></ul></div>
       <div class="panel"><h3>The rising water</h3><ul>
         <li><b>Lap 1.</b> The low bridge is open.</li>
         <li><b>Lap 2.</b> The rooftop shortcut opens too.</li>
@@ -120,6 +120,7 @@
   <canvas id="map" width="216" height="224"></canvas>
   <div id="tide" aria-label="Water level"><i><div id="fill"></div></i><span style="bottom:24%">Baywang</span><span style="bottom:54%">Lampas-tao</span><span style="bottom:84%">Bubong</span></div>
   <div id="coach" hidden><p id="coachtext" aria-live="polite"></p><div><span id="coachdots"></span><button type="button" id="coachskip">Skip</button></div></div>
+  <div id="reel" hidden><div class="slot"><div id="strip"></div></div><b id="reelname" aria-live="polite"></b><span id="reelnote"></span></div>
   <div id="msg" aria-live="polite"><div class="big"></div><p></p></div>
   <div id="place">4th</div><div id="pop"></div><div id="boostbar"><i></i></div>
   <button id="item" aria-label="Use power-up"></button>
