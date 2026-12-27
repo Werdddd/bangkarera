@@ -2,9 +2,9 @@
 // Modules cannot reassign each other's variables, so these live on one object.
 export const state={
   b:undefined,level:undefined,time:undefined,laps:undefined, // your boat, water level, race clock, lap times: set by reset()
-  mode:'menu',                                               // menu, count, race, done
+  mode:'menu',                                               // menu, garage (choosing a boat), count, race, done
   count:0,shake:0,wrong:0,T:0,surge:null,                    // T: seconds since load, drives the waves
   drift:0,skim:0,ride:0,rode:false,hitAt:-9,lastSplash:-9,
   bA:undefined,bB:undefined,                                 // is the bridge / rooftop shortcut open
-  msgT:0,snap:true,muted:false};                             // snap: jump the camera instead of easing
+  msgT:0,snap:true,muted:false,view:null};                             // snap: jump the camera instead of easing. view: close-up camera, see camera.js
 export const input={l:0,r:0,boost:0,back:0,up:0};

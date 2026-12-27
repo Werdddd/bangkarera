@@ -6,7 +6,7 @@ import {LEN} from './track.js';
 import {slot} from './map.js';
 import {scene,cam} from './scene.js';
 import {waveY} from './waves.js';
-import {bangka,nameTag,sizeTag} from './boats.js';
+import {boat,nameTag,sizeTag} from './boats.js';
 
 /* ---------- ghost: your fastest recorded race, replayed as a see-through boat ---------- */
 // Saved as {v,time,d}. d holds x, z, angle and distance covered (all times 100), ten times a second.
@@ -39,8 +39,8 @@ export function gap(){                                           // seconds behi
 
 // The first mesh only fills the depth buffer, so the inside of the boat does not show through.
 const skin=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,color:'#c9f4f6',emissive:'#4fc4cf',emissiveIntensity:.45,transparent:true});
-const mesh=bangka(),shell=new THREE.Mesh(mesh.geometry,new THREE.MeshBasicMaterial({side:THREE.DoubleSide,colorWrite:false,transparent:true})),tag=nameTag('Ghost');
-mesh.material=skin;mesh.rotation.order='YXZ';mesh.renderOrder=2;shell.renderOrder=1;tag.renderOrder=3;mesh.add(shell);mesh.visible=tag.visible=false;for(const o of[mesh,shell])o.layers.set(1);scene.add(mesh,tag);
+const mesh=new THREE.Mesh(boat.geometry,skin),shell=new THREE.Mesh(boat.geometry,new THREE.MeshBasicMaterial({side:THREE.DoubleSide,colorWrite:false,transparent:true})),tag=nameTag('Ghost');
+mesh.rotation.order='YXZ';mesh.renderOrder=2;shell.renderOrder=1;tag.renderOrder=3;mesh.add(shell);mesh.visible=tag.visible=false;for(const o of[mesh,shell])o.layers.set(1);scene.add(mesh,tag);
 
 export function ghostAt(){                                       // where the ghost is now, or null
   if(!ghost||state.mode!=='race'||state.time>=ghost.time)return null;
@@ -53,5 +53,5 @@ export function drawGhost(){
   const o=.6*clamp((near-1)/3,0,1)*clamp((eye-3)/4,0,1);if(o<.02)return;
   const fx=-Math.sin(g.a),fz=-Math.cos(g.a),e=(l,s)=>waveY(g.x+fx*l-fz*s,g.z+fz*l+fx*s,state.T),bow=e(2.4,0),st=e(-2.4,0),lf=e(0,-2),rt=e(0,2);
   const y=state.level+(bow+st+lf+rt)/4+.12;
-  mesh.visible=true;skin.opacity=o;mesh.position.set(g.x,y,g.z);mesh.rotation.set(Math.atan2(bow-st,4.8)+.1,g.a,Math.atan2(rt-lf,4));
+  mesh.visible=true;mesh.geometry=shell.geometry=boat.geometry;skin.opacity=o;mesh.position.set(g.x,y,g.z);mesh.rotation.set(Math.atan2(bow-st,4.8)+.1,g.a,Math.atan2(rt-lf,4));
   tag.position.set(g.x,y+3.3,g.z);sizeTag(tag,eye);tag.material.opacity=o/.6*.8}

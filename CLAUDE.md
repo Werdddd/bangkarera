@@ -15,7 +15,7 @@
 `index.html` holds only the markup; styles are in `style.css`.
 
 - `main.js`: checks for WebGL (`renderer.js`), then loads `game.js`, which has the frame loop and `window.bangka`, the debug handle used by the test.
-- `config.js`: `TUNE` (boat physics, laps, water levels), `FUN` (drift, near miss, surge), `POWER` (power-ups), `RIVALS` (names, colors, pace, style).
+- `config.js`: `TUNE` (boat physics, laps, water levels), `FUN` (drift, near miss, surge), `POWER` (power-ups), `RIVALS` (names, boat, rider, colors, pace, style).
 - `state.js`: `state`, everything that changes during a race and is shared (`state.b` is your boat, `state.level` the water), and `input`.
 - `maps.json`: every map: corners, shortcuts (`cuts`, in racing order), checkpoints, landmark, and where it is in the real world. `map.js`: which one is chosen, and helpers. `picker.js`: the menu buttons. Changing the map reloads the page.
 - `houses.js`: the real buildings and street names for each map, made by `tools/build_map.py` from OpenStreetMap. Do not edit by hand; run the tool after changing `maps.json`.
@@ -24,7 +24,8 @@
 - `waves.js`: `WAVES`, `waveY()`, `surgeY()`: one wave formula used by both the JavaScript and the shaders. Change them together or boats stop matching the water.
 - `surface.js`: the noise picture used by walls, water and clouds. `mirror.js`: water reflections.
 - `mesher.js`: `Mesher` builds the geometry; `mat()` picks the surface that `townMat` weathers. `town.js`: the whole town as one mesh, to keep draw calls low, and `solids`, obstacles with an `on()` test that depends on the water level.
-- `scene.js`, `signs.js`, `crowd.js`, `boats.js`, `floaters.js`, `powerups.js` (models), `particles.js`: the rest of what you see.
+- `hulls.js`: `HULLS`, the boats you can choose. `riders.js`: `RIDERS`, the people. Add an entry to either list and it shows up in the menu. `sculpt.js`: melts simple shapes into smooth bodies. `finish.js`: the surfaces (`M`) of boats and riders. `boats.js`: puts them together (`setRide()`, `PICK`). `garage.js`: the choosing screen.
+- `scene.js`, `signs.js`, `crowd.js`, `floaters.js`, `powerups.js` (models), `particles.js`: the rest of what you see.
 - `physics.js`: `drive()`, physics for every boat. `pilot.js`: rival steering. `powers.js`: power-up effects. `surge.js`: the surge wave. `race.js`: reset, laps, finish.
 - `ghost.js`: records your race, replays the fastest one as a see-through boat, and works out the time gap.
 - `step.js`: one 1/60 s tick. `camera.js`: `draw()`, camera and rendering. `hud.js`, `messages.js`, `standings.js`, `input.js`: interface.
@@ -41,6 +42,10 @@
 - A module cannot reassign a variable it imported. If two modules need to write a value, put it on `state`.
 - A blocked shortcut must start flush with the street edge. A gap there traps boats.
 - Run `python3 tests/simulate.py` after changing physics, the track or rivals.
+- Boats only look different. Physics is the same for all, so best times and ghosts stay fair. The choice is saved as `bangka-ride`.
+- Every rider sits at `SEAT` with a hand at `GRIP` (`riders.js`), so any rider fits any boat. New hulls must keep the seat and tiller there.
+- `sculpt()` cannot make walls thinner than about one cell: they come out torn. Keep hats and sleeves solid.
+- A rival changes rider when you pick the same one. Rivals are built after the menu appears (`todo`).
 - The best time is saved in localStorage as `bangka-best`. Keep the key.
 - The clips in `src/audio/` come from a song the owner says they have permission to use. Never commit the full song. The clips are cut to exact 1.6 s bars with 0.25 s of padding on both sides; `music.js` depends on that.
 - Connect new sounds to `bus`, not `master`, so the limiter catches them.
@@ -52,4 +57,4 @@ Frame rate on real phones. The game lowers its resolution when frames are slow, 
 
 ## Ideas not built yet
 
-Sharing a ghost by link (the local ghost is built), more boats (batya, styrofoam raft), daily track and leaderboard, Rescue Run mode, roof jump ramps, currents, a closing floodgate.
+Sharing a ghost by link (the local ghost is built), a batya boat, daily track and leaderboard, Rescue Run mode, roof jump ramps, currents, a closing floodgate.

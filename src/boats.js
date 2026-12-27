@@ -1,36 +1,38 @@
 import * as THREE from 'three';
 import {RIVALS} from './config.js';
-import {clamp} from './utils.js';
+import {clamp,lerp} from './utils.js';
 import {state} from './state.js';
 import {scene} from './scene.js';
-import {Mesher,plain} from './mesher.js';
+import {finish,paintNames} from './finish.js';
+import {HULLS,hull} from './hulls.js';
+import {RIDERS,rider} from './riders.js';
 
-/* ---------- the bangka ---------- */
-export function bangka(hull='#d8392b',trim='#ffd23f',shirt='#3e7cb1'){
-  const m=new Mesher(),S=[];                         // bow points to -z
-  for(let i=0;i<=24;i++){const t=i/24,z=-3.1+t*6,w=.72*Math.pow(Math.sin(Math.PI*clamp(.03+t*.86,0,1)),.55)+.03,l=.62+.75*Math.pow(Math.abs(t-.55)*1.9,2.6);S.push([z,w,l])}
-  for(let i=0;i<24;i++){const[a,w,l]=S[i],[b,v,k]=S[i+1];
-    for(const s of[-1,1]){
-      m.quad([0,-.35,a],[0,-.35,b],[s*v*.75,.1,b],[s*w*.75,.1,a],'#fff8ea').quad([s*w*.75,.1,a],[s*v*.75,.1,b],[s*v,k-.2,b],[s*w,l-.2,a],hull)
-       .quad([s*w,l-.2,a],[s*v,k-.2,b],[s*v*1.05,k,b],[s*w*1.05,l,a],trim).quad([s*w*.92,l-.02,a],[s*v*.92,k-.02,b],[s*v*.6,.12,b],[s*w*.6,.12,a],'#7a4a2c')}
-    m.quad([-w*.62,.14,a],[w*.62,.14,a],[v*.62,.14,b],[-v*.62,.14,b],'#a56a3f')}
-  for(const z of[-1.3,1.2]){for(const s of[-1,1])m.tube([0,.8,z],[s*1.5,.74,z],.065,.055,'#b8924e').tube([s*1.5,.74,z],[s*2.12,.08,z],.055,.045,'#b8924e')}
-  for(const s of[-1,1]){m.tube([s*2.12,.07,2.35],[s*2.12,.07,-2.4],.1,.1,'#c9a55c').tube([s*2.12,.07,-2.4],[s*2.1,.2,-3],.1,.03,hull)}
-  for(const z of[-.6,.9])m.box(0,.48,z,1.2,.08,.4,'#3f9c98');
-  m.box(0,.55,2.5,.6,.55,.65,'#2b3a3d').box(0,1.1,2.5,.4,.12,.45,trim).box(0,-.4,3,.12,1,.14,'#2b3a3d');
-  // rider with a salakot
-  const skin='#9c6843';
-  for(const s of[-1,1])m.tube([s*.14,.66,1.1],[s*.2,.72,.62],.13,.1,'#2b3947').tube([s*.2,.72,.62],[s*.2,.26,.5],.095,.06,'#2b3947').ball(s*.2,.23,.42,.08,.05,.14,skin)
-    .tube([s*.26,1.3,1.05],[s*.36,1.02,1.28],.09,.07,shirt).tube([s*.36,1.02,1.28],[s*.16,.98,1.75],.06,.045,skin);
-  m.tube([0,1,2.3],[0,.98,1.72],.03,.03,'#1d2224').ball(0,1.06,1.06,.28,.42,.19,shirt,14).ball(0,.7,1.08,.24,.16,.2,'#2b3947',12).tube([0,1.42,1.05],[0,1.56,1.04],.075,.07,skin).ball(0,1.68,1.03,.135,.165,.15,skin,12);
-  for(let i=0;i<22;i++){const a=i/22*6.2832,b=(i+1)/22*6.2832,P=(t,r,y)=>[Math.cos(t)*r,y,1.03+Math.sin(t)*r],c=i%2?'#b08a4c':'#bd975a';m.quad(P(a,.55,1.72),P(b,.55,1.72),P(b,.27,1.9),P(a,.27,1.9),c).tri(P(a,.27,1.9),P(b,.27,1.9),[0,2.06,1.03],c)}
-  m.box(0,.9,-2.75,.03,.9,.03,'#7a4a2c').quad([0,1.8,-2.75],[0,1.45,-2.75],[0,1.5,-2.1],[0,1.72,-2.1],trim);
-  return new THREE.Mesh(m.geo(true),plain)}
-const newBoat=o=>{const m=bangka(o?.hull,o?.trim,o?.shirt);m.rotation.order='YXZ';m.receiveShadow=true;scene.add(m);return m};
-export const boat=newBoat();
+/* ---------- a boat with its rider: one mesh ---------- */
+export const PICK={hull:HULLS[0].id,rider:RIDERS[0].id};             // your choice, saved in this browser
+try{const p=JSON.parse(localStorage.getItem('bangka-ride'));if(HULLS.some(h=>h.id===p?.hull))PICK.hull=p.hull;if(RIDERS.some(r=>r.id===p?.rider))PICK.rider=p.rider}catch(e){}
+function join({g},r){                                                // hull triangles, then the rider's
+  const n=g.attributes.position.count,out=new THREE.BufferGeometry(),set=(k,a,b,s)=>{const v=new Float32Array(a.length+b.length);v.set(a);v.set(b,a.length);out.setAttribute(k,new THREE.BufferAttribute(v,s))};
+  for(const[k,j]of[['position','pos'],['normal','nor'],['color','color']])set(k,g.attributes[k].array,r[j],3);
+  set('aM',g.attributes.aM.array,r.mat,1);set('aW',new Float32Array(n),r.lean,1);
+  const I=new Uint32Array(n+r.index.length);for(let i=0;i<n;i++)I[i]=i;for(let i=0;i<r.index.length;i++)I[n+i]=r.index[i]+n;out.setIndex(new THREE.BufferAttribute(I,1));return out}
+function dress(mesh,{hull:id,rider:who,colors,shirt,title},q){       // give a boat its hull, rider, colours and lettering
+  const h=hull(id,colors),r=RIDERS.find(v=>v.id===who),mat=mesh.material;mesh.geometry.dispose();mesh.geometry=join(h,rider(who,q,shirt));
+  mat.own.uD.value.set(...h.h.sign);const paint=()=>{paintNames(mat.g,h.h.sign[2]&&(title||h.h.title),'#fff8ea',r.print);mat.names.needsUpdate=true};mat.paint=paint;paint()}
+const small=matchMedia('(pointer:coarse)').matches,fine=small?1.6:1.25,rough=small?2.4:2;   // detail of the riders: yours and the rivals'
+const newBoat=()=>{const m=new THREE.Mesh(new THREE.BufferGeometry(),finish());m.rotation.order='YXZ';m.receiveShadow=true;scene.add(m);return m};
+export const boat=newBoat(),todo=new Set();let busy=false;
+export function setRide(p){                                          // rebuild your boat, and any rival who had the rider you picked
+  Object.assign(PICK,p);try{localStorage.setItem('bangka-ride',JSON.stringify(PICK))}catch(e){}
+  dress(boat,PICK,fine);
+  const used=[PICK.rider];for(const v of RIVALS){const who=[v.rider,'nestor','ising','nena'].find(r=>!used.includes(r));used.push(who);if(v.who!==who){v.who=who;todo.add(v)}}
+  if(todo.size&&!busy){busy=true;setTimeout(next,250)}}
+// Rivals are built one at a time, so the menu and your own choice do not wait for them.
+function next(){const[v]=todo;todo.delete(v);dress(v.mesh,{hull:v.boat,rider:v.who,colors:v,shirt:v.shirt,title:v.name},rough);busy=todo.size>0;if(busy)setTimeout(next,100)}
+export const lean=(m,o,dt)=>{const u=m.material.own.uLean.value,k=Math.min(1,6*dt);u.x=lerp(u.x,clamp(o.w*.16,-.3,.3),k);u.y=lerp(u.y,o.on?-.2:clamp((o.nf||0)*-.003,-.08,.05),k)};   // riders lean into turns
 export function nameTag(name){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d'),t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
   const paint=()=>{g.clearRect(0,0,256,64);g.font='34px Bungee,Impact,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=11;g.strokeStyle='#0d3338';g.strokeText(name,128,34);g.fillStyle='#fff';g.fillText(name,128,34);t.needsUpdate=true};
   paint();document.fonts?.load('34px Bungee').then(paint).catch(()=>{});
   const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false,fog:false}));tag.scale.set(3.6,.9,1);tag.layers.set(1);return tag}
-export const sizeTag=(tag,d)=>{tag.visible=d>7&&d<70&&state.mode!=='menu';tag.scale.set(2.2+d*.07,.55+d*.0175,1)};   // d: distance to the camera
-for(const v of RIVALS){v.mesh=newBoat(v);v.tag=nameTag(v.name);scene.add(v.tag)}
+export const sizeTag=(tag,d)=>{tag.visible=d>7&&d<70&&state.mode!=='menu'&&state.mode!=='garage';tag.scale.set(2.2+d*.07,.55+d*.0175,1)};   // d: distance to the camera
+for(const v of RIVALS){v.mesh=newBoat();v.tag=nameTag(v.name);scene.add(v.tag)}
+setRide({});document.fonts?.load('76px Bungee').then(()=>{for(const m of[boat,...RIVALS.map(v=>v.mesh)])m.material.paint?.()}).catch(()=>{});

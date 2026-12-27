@@ -11,7 +11,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- menu ---------- */
-#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:max(28px,6vh) 20px max(24px,5vh);z-index:5}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:max(28px,6vh) 20px max(24px,5vh);z-index:5;overflow-y:auto}#menu>*{flex:none}
 #menu h1{font-size:clamp(34px,11.4vw,104px);color:var(--yel);-webkit-text-stroke:.16em var(--red);paint-order:stroke fill;transform:rotate(-3deg);filter:drop-shadow(0 5px 0 var(--ink))}
 .card{background:var(--ink);color:#fff;border-radius:20px;padding:18px 20px;width:min(430px,100%)}
 .card p{margin:0 0 14px}
@@ -21,8 +21,17 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #maps{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px}
 #maps button{flex:1 1 auto;background:#1c4a50;color:#cfe3e3;border-radius:11px;padding:5px;min-height:46px;font-size:12.5px;line-height:1.1;text-align:left;display:flex;align-items:center;gap:5px;border:2px solid transparent;touch-action:manipulation}
 #maps button[aria-pressed=true]{border-color:var(--yel);color:var(--yel)}#maps svg{flex:none;height:24px;width:20px}
+@media(max-height:700px) and (max-width:480px){#menu{padding:16px 14px 12px}.card{padding:14px 16px}#lead{font-size:14.5px;line-height:1.35;margin-bottom:10px}#keys{font-size:13px;line-height:1.35}#mapnote{font-size:13px;margin-bottom:8px!important}#ride{min-height:44px;margin-bottom:10px}#menu .go{min-height:52px}}
 @media(max-width:380px){#maps svg{display:none}#maps button{justify-content:center;min-height:44px}}
 #mapnote{margin:0 0 12px!important;font-size:14px;color:#c4dcdc}
+#ride{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:46px;margin:0 0 12px;padding:6px 12px;border-radius:11px;background:#1c4a50;color:#cfe3e3;font-size:14px;text-align:left;touch-action:manipulation}#ride b{color:var(--yel);text-align:right}
+#garage{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:12px 12px max(12px,2.5vh);z-index:5;pointer-events:none}
+#garage .card{pointer-events:auto;padding:12px 14px;text-align:center}#garage h2{font-size:14px;text-align:left;margin:0 0 6px;color:#c4dcdc}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}
+.picks button{background:#1c4a50;color:#cfe3e3;border-radius:10px;min-height:44px;padding:4px;font-size:13px;line-height:1.1;border:2px solid transparent;touch-action:manipulation}.picks button[aria-pressed=true]{border-color:var(--yel);color:var(--yel)}
+#ridenote{font-size:13.5px;line-height:1.35;color:#c4dcdc;min-height:2.7em;margin:0 0 10px!important}#garage .go{min-height:48px;font-size:19px}
+@media(min-width:900px){#garage{align-items:flex-end;justify-content:center;padding-right:4vw}#garage .card{width:360px}}
+@media(max-height:560px){#garage{align-items:flex-end;justify-content:center;padding:8px}#garage .card{width:min(330px,48vw);padding:8px 10px;max-height:100%;overflow:auto}.picks{margin-bottom:6px;gap:4px}#ridenote{margin-bottom:6px!important}}
 #mapby{margin:10px 0 0!important;font-size:12px;color:#9fbcbc}#mapby a{color:inherit}
 #laps{display:flex;gap:8px;margin:12px 0 16px}
 #laps div{flex:1;background:#1c4a50;border-radius:10px;padding:8px 4px;font-size:14px}
@@ -69,3 +78,4 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #B{left:50%;transform:translateX(-50%);bottom:46px;width:min(30vw,124px);height:64px;border-radius:32px!important;font-family:Bungee,Impact,sans-serif!important;font-size:17px!important}
 #pad svg{width:46%;fill:#fff}
 @media(max-height:430px){#tide{height:120px}#L,#R{width:92px;height:92px}#B{height:54px}}
+#res:not([hidden])~#keys,#res:not([hidden])~#mapnote{display:none}   /* keep "Race again" on small screens */

@@ -17,9 +17,19 @@
     <p id="lead">Three laps, three rivals. The water rises every lap, so the fastest route keeps changing. Hear the siren? Catch the surge.</p>
     <div id="maps" role="group" aria-label="Choose a barangay"></div>
     <p id="mapnote"></p>
+    <button type="button" id="ride"><span>Boat and rider</span><b id="ridenow"></b></button>
     <button class="go" id="start" disabled>Loading…</button>
     <p id="keys"></p>
     <p id="mapby">Streets and buildings: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p>
+  </div>
+</div>
+
+<div id="garage" hidden>
+  <div class="card">
+    <h2>Boat</h2><div class="picks" id="hulls" role="group" aria-label="Choose a boat"></div>
+    <h2>Rider</h2><div class="picks" id="riders" role="group" aria-label="Choose a rider"></div>
+    <p id="ridenote" aria-live="polite"></p>
+    <button class="go" id="ridedone">Done</button>
   </div>
 </div>
 

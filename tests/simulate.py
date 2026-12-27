@@ -36,7 +36,7 @@ with sync_playwright() as p:
     page.on("pageerror", lambda e: errors.append(str(e)))
     for m in json.loads((root / "src/maps.json").read_text()):
         page.goto(page_url + "?map=" + m["id"], wait_until="domcontentloaded")
-        page.wait_for_function("window.bangka")
+        page.wait_for_function("window.bangka && !bangka.todo.size")
         page.evaluate("bangka.hold(true)")
         for n in range(races):
             result = page.evaluate(RACE)

@@ -21,7 +21,7 @@ export function step(dt){
   state.T+=dt;uni.uT.value=state.T;
   if(state.mode==='count'){const c=Math.ceil(state.count);state.count-=dt;const n=Math.ceil(state.count);
     if(n!==c){if(n>0){say(String(n),'',1);tone(330,330,.18)}else{state.mode='race';say('Go!','',.8);tone(660,660,.4)}}}
-  const racing=state.mode==='race',auto=state.mode==='menu'||state.mode==='done',hold=state.mode==='count';
+  const racing=state.mode==='race',auto=state.mode==='menu'||state.mode==='done',hold=state.mode==='count'||state.mode==='garage';
   if(racing||state.mode==='done')state.time+=dt;
   moveSurge(dt);
 

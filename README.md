@@ -2,7 +2,7 @@
 
 A 3D browser racing game: painted bangkas racing through flooded streets in Navotas. The tide rises every lap, so the fastest route keeps changing.
 
-**Status:** playable prototype. One boat, five maps, three rivals.
+**Status:** playable prototype. Six boats, six riders, five maps, three rivals.
 
 ## Run it
 
@@ -38,6 +38,13 @@ The boat drives forward by itself.
 - **Music:** short clips from a Navotas song. Lap 1 plays its beat, lap 2 adds claps and a whistle, and lap 3 brings in the chorus. Win and the chorus keeps playing.
 - **Ghost:** your fastest recorded race comes back as a see-through boat. The number above the clock shows how far ahead (−) or behind (+) you are, in seconds. It is saved in your browser.
 - **Power-ups** (from balikbayan boxes): tabo splashes a rival's view, bangus leaves a slippery trail, walis tingting sweeps debris and blocks a tabo.
+
+## Boats and riders
+
+Choose both with "Boat and rider" in the menu. Drag to look around. All boats drive the same, so pick the one you like.
+
+- **Boats:** Klasiko, Pangkarera, Pangisda, Rescue, Balsang Drum, Balsang Styro
+- **Riders:** Mang Nestor, Ate Liza, Jun-jun, Aling Nena, Kuya Rey, Lola Ising
 
 ## Maps
 

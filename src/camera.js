@@ -8,7 +8,7 @@ import {scene,cam,sky,uni} from './scene.js';
 import {waveY,surgeY,water} from './waves.js';
 import {plain} from './mesher.js';
 import {crowd} from './crowd.js';
-import {boat,sizeTag} from './boats.js';
+import {boat,sizeTag,lean} from './boats.js';
 import {drawGhost} from './ghost.js';
 import {drums,lilies,fish} from './floaters.js';
 import {broomGeo,boxes,slicks,throws} from './powerups.js';
@@ -26,12 +26,12 @@ const streak=new THREE.LineSegments(sGeo,new THREE.LineBasicMaterial({color:'#ff
 const cp=new THREE.Vector3(),look=new THREE.Vector3();
 export function draw(dt){
   boat.position.set(state.b.x,state.b.y,state.b.z);boat.rotation.set(state.b.pitch,state.b.a,state.b.roll);
-  const twirl=o=>o.spin>0?(1-o.spin/POWER.spin)*Math.PI*4:0;boat.rotation.y=state.b.a+twirl(state.b);
+  const twirl=o=>o.spin>0?(1-o.spin/POWER.spin)*Math.PI*4:0;boat.rotation.y=state.b.a+twirl(state.b);lean(boat,state.b,dt);
   [state.b,...RIVALS].forEach((o,i)=>{const m=brooms[i];m.visible=o.sweep>0;if(m.visible){const k=Math.sin(state.T*13);m.position.set(o.x-Math.sin(o.a)*2,o.y+1.9,o.z-Math.cos(o.a)*2);m.rotation.set(-.3,o.a+k*1.15,0)}});
   for(const q of boxes){q.o.visible=q.off<=0;q.o.position.set(q.x,state.level+.85+Math.sin(state.T*2+q.x)*.14,q.z);q.o.rotation.set(.12,state.T*.9+q.x,.1)}
   for(const q of slicks){q.o.position.set(q.x,state.level+waveY(q.x,q.z,state.T)+.2,q.z);q.o.rotation.y=q.r;const k=Math.min(1,q.age*4,q.life*2);q.o.scale.set(k,1,k)}
   for(const q of throws){q.o.position.set(q.x,q.y||state.level,q.z);q.o.rotation.set(state.T*11,state.T*3,0)}
-  for(const v of RIVALS){v.mesh.position.set(v.x,v.y,v.z);v.mesh.rotation.set(v.pitch,v.a+twirl(v),v.roll);v.tag.position.set(v.x,v.y+3.3,v.z);sizeTag(v.tag,Math.hypot(v.x-cam.position.x,v.z-cam.position.z))}
+  for(const v of RIVALS){lean(v.mesh,v,dt);v.mesh.position.set(v.x,v.y,v.z);v.mesh.rotation.set(v.pitch,v.a+twirl(v),v.roll);v.tag.position.set(v.x,v.y+3.3,v.z);sizeTag(v.tag,Math.hypot(v.x-cam.position.x,v.z-cam.position.z))}
   drawGhost();
   for(const d of drums)d.o.position.set(d.x,state.level+waveY(d.x,d.z,state.T)+.12,d.z),d.o.rotation.set(Math.sin(state.T*1.3+d.X)*.15,0,Math.cos(state.T*1.1+d.Z)*.15);
   for(const q of lilies)q.o.visible=!(q.off>0),q.o.position.set(q.x,state.level+waveY(q.x,q.z,state.T)-.02,q.z);
@@ -47,15 +47,20 @@ export function draw(dt){
   const under=BRIDGE.off(state.b.x,state.b.z)<5&&BRIDGE.edge.some(e=>Math.abs(BRIDGE.along(state.b.x,state.b.z)-e)<12)&&state.level<BRIDGE_CLOSES;
   cp.set(cx,state.level+(under?1.75:hi)+surgeY(cx,cz)*.8,cz);cam.position.lerp(cp,state.snap?1:1-Math.exp(-9*dt));
   look.set(state.b.x-Math.sin(state.b.a)*5,state.level+(state.mode==='race'||state.mode==='count'?1.5:tall?.9:1.6),state.b.z-Math.cos(state.b.a)*5);cam.lookAt(look);
+  if(state.view)closeUp(state.view);else if(cam.view?.enabled)cam.clearViewOffset();
   if(state.shake&&!calm)cam.position.x+=(Math.random()-.5)*state.shake*.35,cam.position.y+=(Math.random()-.5)*state.shake*.35;
-  const fv=(tall?74:62)+(calm?0:rush*8+(state.b.on?8:0));cam.fov=lerp(cam.fov,fv,Math.min(1,4*dt));
+  const fv=(tall?74:62)+(calm?0:rush*8+(state.b.on?8:0));if(!state.view)cam.fov=lerp(cam.fov,fv,Math.min(1,4*dt));
   const so=calm||state.mode!=='race'?0:clamp((sp-23)/12,0,1)*.55;streak.visible=so>.02;streak.material.opacity=so;
   if(streak.visible){const kx=Math.max(.75,cam.aspect);for(let i=0;i<NS;i++){const q=sq[i];q.z+=sp*2*dt;if(q.z>-1){q.z=-16-Math.random()*8;q.a=Math.random()*6.28}
       const x=Math.cos(q.a)*q.r*2.6*kx,y=Math.sin(q.a)*q.r*2.6;sl.set([x,y,q.z,x,y,q.z-1.2-so*3],i*6)}sGeo.attributes.position.needsUpdate=true}
-cam.updateProjectionMatrix();state.snap=false;
+  cam.updateProjectionMatrix();state.snap=false;
   sky.position.copy(cam.position);water.position.set(MIDX,state.level,MIDZ);
   [state.b,...RIVALS].forEach((o,i)=>uni.uB.value[i].set(o.x,o.z,Math.sin(o.a),Math.cos(o.a)));mirror();
   renderer.render(scene,cam);
   hum(dt,sp,rush,fans);music();
 }
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Turning around your boat. view: angle from the bow, height, distance, and the point to look at (height, distance behind the middle)
+function closeUp([yaw,hi,d,y,z]){const a=state.b.a,x=state.b.x+Math.sin(a)*z,w=state.b.z+Math.cos(a)*z,t=a+yaw,room=Math.min(d,6/Math.max(.01,Math.abs(Math.sin(t))));   // stay inside the street, and zoom out instead
+  cam.fov=2*Math.atan(Math.tan(.3)*d/room)*57.3;d=room;cam.position.set(x-Math.sin(t)*d,state.level+hi,w-Math.cos(t)*d);cam.lookAt(x,state.level+y,w);
+  const W=innerWidth,H=innerHeight;if(state.mode==='garage')W<900&&H>560?cam.setViewOffset(W,H,0,H*.24,W,H):cam.setViewOffset(W,H,W*.17,0,W,H)}
