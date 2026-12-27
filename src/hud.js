@@ -8,7 +8,7 @@ import {ORD,place} from './standings.js';
 import {gap,ghostAt} from './ghost.js';
 
 /* ---------- HUD ---------- */
-const mg=$('map').getContext('2d'),mx=x=>(x+14)*1.3+6,mz=z=>(z+104)*1.3+4,marks=[...document.querySelectorAll('#tide span')];
+const mg=$('map').getContext('2d'),mx=x=>(x+10)*.95+9,mz=z=>(z+160)*.95+10,marks=[...document.querySelectorAll('#tide span')];
 export function hud(){
   $('splash').style.opacity=clamp(state.b.blind*1.4,0,.86);$('splash').style.transform=`translateY(${(POWER.blind-state.b.blind)*3}%)`;
   $('place').textContent=ORD[place()-1];$('boostbar').classList.toggle('hot',state.drift>FUN.driftMin||state.b.burst>0);

@@ -5,7 +5,7 @@ import {Mesher,plain} from './mesher.js';
 /* ---------- power-ups: boxes, tabo, slippery bangus, walis tingting ---------- */
 export const boxes=[],slicks=[],throws=[];
 {const m=new Mesher();m.box(0,-.75,0,1.5,1.5,1.5,'#c08a52').box(0,-.76,0,1.53,1.53,.3,'#fff8ea').box(0,-.77,.24,1.55,1.55,.16,'#d8392b').box(0,-.77,-.24,1.55,1.55,.16,'#2f6f8f');
- const g=m.geo();[[-3.4,-28],[0,-28],[3.4,-28],[14,-90],[60,-53],[60,-47],[100,-90],[121.5,-52],[125,-52],[105,-17],[105,-23],[100,20],[125,8],[78,-90],[100,55],[45,52],[45,58]].forEach(([x,z])=>{const o=new THREE.Mesh(g,plain);scene.add(o);boxes.push({o,x,z,off:0})})}
+ const g=m.geo();[[-3.4,-35],[0,-35],[3.4,-35],[34,-118],[79,-118],[79,-88],[79,-82],[95,-108],[128,-150],[159.5,-118],[163,-118],[180,-88],[180,-82],[163,-58],[180,-45],[163,-8],[120,52],[120,58],[45,52],[45,58]].forEach(([x,z])=>{const o=new THREE.Mesh(g,plain);scene.add(o);boxes.push({o,x,z,off:0})})}
 export const slickGeo=(()=>{const m=new Mesher();for(let i=0;i<14;i++){const a=i/14*6.283,b=(i+1)/14*6.283,q=1.35+.22*Math.sin(i*2.6),w=1.35+.22*Math.sin((i+1)%14*2.6);m.tri([0,0,0],[Math.cos(a)*q,0,Math.sin(a)*q],[Math.cos(b)*w,0,Math.sin(b)*w],i%2?'#d5e6e2':'#bcd6d4')}
   for(const[x,z,t]of[[-.35,-.2,.5],[.4,.3,-.7]]){m.at(x,.16,z,t);const c='#7fa3ad';m.quad([0,.18,-.9],[.34,0,-.1],[0,.05,.7],[-.34,0,-.1],c).tri([0,.05,.6],[.36,.1,1.1],[-.36,.1,1.1],'#5d828c').tri([0,.2,-.85],[.3,.05,-.2],[-.3,.05,-.2],'#f2f6f4')}return m.geo()})();
 export const taboGeo=(()=>{const m=new Mesher();for(let i=0;i<8;i++){const a=i/8*6.283,b=(i+1)/8*6.283,A=[Math.cos(a),Math.sin(a)],B=[Math.cos(b),Math.sin(b)];

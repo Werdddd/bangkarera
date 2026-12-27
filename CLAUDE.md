@@ -17,9 +17,11 @@
 - `main.js`: checks for WebGL (`renderer.js`), then loads `game.js`, which has the frame loop and `window.bangka`, the debug handle used by the test.
 - `config.js`: `TUNE` (boat physics, laps, water levels), `FUN` (drift, near miss, surge), `POWER` (power-ups), `RIVALS` (names, colors, pace, style).
 - `state.js`: `state`, everything that changes during a race and is shared (`state.b` is your boat, `state.level` the water), and `input`.
+- `navotas.js`: the real buildings and street names, made by `tools/build_map.py` from OpenStreetMap. Do not edit by hand.
 - `track.js`: `CORNERS`, `PATHS`, `ROUTES`: the track, the two shortcuts, and the routes rivals can follow.
 - `waves.js`: `WAVES`, `waveY()`, `surgeY()`: one wave formula used by both the JavaScript and the shaders. Change them together or boats stop matching the water.
-- `mesher.js`: `Mesher` builds low-poly geometry. `town.js`: the whole town as one mesh, to keep draw calls low, and `solids`, obstacles with an `on()` test that depends on the water level.
+- `surface.js`: the noise picture used by walls, water and clouds. `mirror.js`: water reflections.
+- `mesher.js`: `Mesher` builds the geometry; `mat()` picks the surface that `townMat` weathers. `town.js`: the whole town as one mesh, to keep draw calls low, and `solids`, obstacles with an `on()` test that depends on the water level.
 - `scene.js`, `signs.js`, `crowd.js`, `boats.js`, `floaters.js`, `powerups.js` (models), `particles.js`: the rest of what you see.
 - `physics.js`: `drive()`, physics for every boat. `pilot.js`: rival steering. `powers.js`: power-up effects. `surge.js`: the surge wave. `race.js`: reset, laps, finish.
 - `ghost.js`: records your race, replays the fastest one as a see-through boat, and works out the time gap.
@@ -28,6 +30,10 @@
 
 ## Gotchas
 
+- The track is a real block in NBBS Kaunlaran (Kanduli, Langaray and Dalag streets). `CORNERS` and `PATHS` in `track.js` and `LOOP` and `CUTS` in `tools/build_map.py` must match.
+- The menu must show the OpenStreetMap credit. Its license requires it.
+- Town shadows are drawn once at load. Anything that moves does not cast one; boats get a dark patch in the water shader (`uB`).
+- Layer 1 is for things the water does not reflect.
 - The world modules build the scene as they load, and share one seeded random sequence (`rnd` in `utils.js`). The import order at the top of `game.js` decides how the town looks. Keep it.
 - A module cannot reassign a variable it imported. If two modules need to write a value, put it on `state`.
 - A blocked shortcut must start flush with the street edge. A gap there traps boats.

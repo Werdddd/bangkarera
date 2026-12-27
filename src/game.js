@@ -19,7 +19,7 @@ import {TUNE,FUN,RIVALS} from './config.js';
 import {state,input} from './state.js';
 import {fmt} from './utils.js';
 import {hug} from './track.js';
-import {cam} from './scene.js';
+import {cam,uni} from './scene.js';
 import {lilies} from './floaters.js';
 import {slicks,throws,boxes} from './powerups.js';
 import {foam} from './particles.js';
@@ -39,11 +39,13 @@ import {ghostTime,ghostAt,gap} from './ghost.js';
 let pr=Math.min(devicePixelRatio||1,1.75);
 function size(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(pr);renderer.setSize(w,h,false);cam.aspect=w/h;foam.material.uniforms.h.value=h*pr*.8;cam.updateProjectionMatrix()}
 addEventListener('resize',size);reset();size();
-let last=0,acc=0,slow=0,held=false;
+const full=pr;let was=0,wait=0,capped=false,last=0,acc=0,slow=0,held=false;
 function frame(t){requestAnimationFrame(frame);if(held)return;const raw=(t-last)/1000;last=t;const dt=Math.min(raw,.1);acc+=dt;
   while(acc>=1/60){step(1/60);acc-=1/60}
   draw(dt);if(!$('hud').hidden)hud();
-  if(raw<.2){slow=slow*.98+raw*.02;if(slow>.027&&pr>.9){pr=Math.max(.85,pr*.8);slow=.016;size()}}}   // drop resolution on slow phones
+  if(raw<.2&&!capped){slow=slow*.98+raw*.02;                      // on slow phones drop resolution, then reflections
+    if(was&&(wait-=raw)<0){if(slow>was*.93){pr=full;uni.uQ.value=1;capped=true;size()}was=0}   // no faster at all: the screen itself is limited (battery saver), so put it back
+    if(!was&&!capped&&slow>.027){if(pr>.9){if(pr===full){was=slow;wait=3}pr=Math.max(.85,pr*.8);if(!was)slow=.016;size()}else if(uni.uQ.value){uni.uQ.value=0;slow=.016}}}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)AC?.suspend();else if(AC&&state.mode!=='menu')AC.resume()});
 if(ghostTime())$('lead').textContent+=` Your ghost is waiting: ${fmt(ghostTime())}.`;
 $('start').disabled=false;$('start').textContent='Start race';

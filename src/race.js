@@ -13,7 +13,9 @@ import {place,board,ORD} from './standings.js';
 import {resetGhost,saveGhost,ghostTime} from './ghost.js';
 
 /* ---------- race flow: reset, start, laps, finish ---------- */
-const spawn=(x,z)=>({x,z,a:0,vx:0,vz:0,w:0,boost:.5,burst:0,roll:0,pitch:0,y:1,hit:0,on:false,stuck:0,wake:0,lap:1,gate:0,route:0,prog:0,fin:0,mass:1,nf:0,item:null,useT:0,spin:0,blind:0,sweep:0,safe:0});
+// Best times from the old made-up track do not count on the real streets.
+try{if(localStorage.getItem('bangka-track')!=='2'){localStorage.removeItem('bangka-best');localStorage.setItem('bangka-track','2')}}catch(e){}
+const spawn=(x,z)=>({x,z,a:0,vx:0,vz:0,w:0,boost:.5,burst:0,roll:0,pitch:0,y:1,hit:0,on:false,stuck:0,still:0,ax:x,az:z,wake:0,lap:1,gate:0,route:0,prog:0,fin:0,mass:1,nf:0,item:null,useT:0,spin:0,blind:0,sweep:0,safe:0});
 export function reset(){state.b=spawn(2.8,35);[[-2.8,35],[2.8,26],[-2.8,26]].forEach((p,i)=>Object.assign(RIVALS[i],spawn(...p),{mass:[1,1.7,1][i]}));
   state.level=TUNE.level[0];state.time=0;state.laps=[];state.wrong=state.drift=state.skim=state.ride=0;state.surge=null;uni.uA.value=0;state.hitAt=-9;solids.forEach(q=>q.near=null);state.lastSplash=-9;resetGhost();boxes.forEach(q=>q.off=0);lilies.forEach(q=>q.off=0);while(slicks.length)scene.remove(slicks.pop().o);while(throws.length)scene.remove(throws.pop().o);showItem();
   drums.forEach(d=>{d.x=d.X;d.z=d.Z;d.vx=d.vz=0});fish.forEach(q=>q.off=0);boards()}

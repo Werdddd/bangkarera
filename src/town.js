@@ -2,30 +2,32 @@ import * as THREE from 'three';
 import {TUNE,BRIDGE_CLOSES,ROOFS_OPEN,JEEP_CLEAR} from './config.js';
 import {pick,rnd,rr,lerp} from './utils.js';
 import {state} from './state.js';
-import {PATHS,CORNERS} from './track.js';
+import {PATHS,CORNERS,nearest} from './track.js';
+import {HOUSES} from './navotas.js';
 import {scene} from './scene.js';
 import {Mesher,townMat} from './mesher.js';
 
 /* ---------- the town: houses, wires, laundry, and the solids that block boats ---------- */
 export const town=new Mesher(),rects=[],fans=[],signSpots=[];
-const WALL=['#3f9c98','#e58f8a','#f0c35c','#9fcfae','#7fb3d1','#e9e0cf','#a8a49a','#d9694a','#f2a65a','#c9d8c0'];
-const ROOF=['#a2533b','#3f6b8f','#4d7d62','#b7bcc0','#b13f35','#8c8378'];
+const WALL=['#7fa39b','#c79a8c','#cdb27a','#a3b8a2','#93aab6','#d3cabb','#a9a59b','#b0705a','#c79a6c','#b9c0b0','#d9d3c6','#8f9a94'];
+const ROOF=['#8a5a48','#5b7284','#64786a','#a4a8aa','#8d4b41','#8c8680','#9b9d9c'];
 const allPts=PATHS.flatMap(p=>p.pts.map(q=>[q[0],q[1],p.hw]));
 function free(x0,z0,x1,z1){
   for(const[x,z,h]of allPts){const dx=Math.max(x0-x,0,x-x1),dz=Math.max(z0-z,0,z-z1);if(dx*dx+dz*dz<h*h)return false}
   return !rects.some(r=>x0<r[2]-.05&&x1>r[0]+.05&&z0<r[3]-.05&&z1>r[1]+.05)}
 // local frame: front of house on z=0 facing +z, depth towards -z
 function house(m,w,d,h,front){
-  const col=pick(WALL),alt=pick(WALL),roof=pick(ROOF),fl=3.1;
-  m.box(0,0,-d/2,w,Math.min(fl,h),d,rnd()<.5?'#a8a49a':col).box(0,fl,-d/2,w,h-fl,d,col);
-  m.box(0,fl-.12,-d/2,w+.24,.24,d+.24,'#cfc6b4');
+  const bare=rnd()<.3?4:0,col=bare?'#a7a297':pick(WALL),alt=pick(WALL),roof=pick(ROOF),fl=3.1;
+  m.mat(rnd()<.4?4:bare).box(0,0,-d/2,w,Math.min(fl,h),d,rnd()<.5?'#a19c91':col).mat(bare).box(0,fl,-d/2,w,h-fl,d,col);
+  m.mat(0);for(let y=fl;y<h-1;y+=fl)m.box(0,y-.1,-d/2,w+.2,.2,d+.2,'#aaa499');m.mat(3);
   if(front){
     const n=Math.max(1,Math.floor(w/2.6));
     for(let y=0;y*fl<h-2.2;y++)for(let i=0;i<n;i++){
       const x=(i+.5)*w/n-w/2,b=y*fl;
       if(!y&&i===0){m.box(x,0,.04,1.2,2.3,.1,pick(ROOF));continue}
-      m.box(x,b+1,.03,1.5,1.35,.1,'#f5eedd').box(x,b+1.1,.07,1.26,1.15,.08,rnd()<.4?'#ffdf8a':'#35555c');
-      for(let g=-1;g<2;g++)m.box(x+g*.34,b+1.1,.13,.05,1.15,.04,'#f5eedd');
+      const fr=rnd()<.5?'#8d8a82':'#6b5a48';m.box(x,b+.94,.05,1.6,.08,.2,'#aaa499').mat(2).box(x,b+1.02,.02,1.36,1.3,.05,rnd()<.1?'#c9a868':'#27343a').mat(3);
+      for(const e of[-1,1])m.box(x+e*.7,b+1,.05,.07,1.36,.12,fr);m.box(x,b+2.32,.05,1.47,.07,.12,fr);
+      if(rnd()<.6)for(let g=-3;g<4;g++)m.box(x+g*.19,b+1.02,.13,.025,1.3,.025,'#3a3835');else m.box(x,b+1.02,.07,.05,1.3,.05,fr).box(x,b+1.66,.07,1.36,.05,.05,fr);
       if(rnd()<.35){const y1=b+2.75;m.yero([x-1,y1,.05],[x+1,y1,.05],[x+1,y1-.45,.85],[x-1,y1-.45,.85],pick(ROOF),6)}
       if(y&&rnd()<.25){m.box(x,b+.62,.3,1.4,.3,.5,'#8d5a3b');for(let k=-2;k<3;k++)m.box(x+k*.25,b+.9,.3,.2,rr(.2,.5),.25,'#4f8a45')}
     }
@@ -45,34 +47,50 @@ function house(m,w,d,h,front){
     for(const s of[-1,1])m.box(s*(w/2-.2),h+.2,-d+.3,.07,1.2,.07,'#7a4a35');
     return true}
 }
-function row(x0,z0,x1,z1,hw){
+const sheer=h=>h?Math.max(2,Math.min(4,h))*3.1+.4:pick([6.3,6.6,6.6,8.6,9.4,9.7]);
+// the real buildings, each turned to the nearest street
+for(const[x0,z0,x1,z1,floors]of HOUSES){
+  const cx=(x0+x1)/2,cz=(z0+z1)/2,n=PATHS.map(p=>({...nearest(p,cx,cz),hw:p.hw})).sort((a,b)=>a.d-b.d)[0];
+  const side=[[x0-n.x,-1,0],[n.x-x1,1,0],[z0-n.z,0,-1],[n.z-z1,0,1]].sort((a,b)=>b[0]-a[0])[0],[far,ux,uz]=side;
+  const w=ux?z1-z0:x1-x0,d=ux?x1-x0:z1-z0,fx=ux?(ux<0?x0:x1):cx,fz=uz?(uz<0?z0:z1):cz,ry=Math.atan2(ux,uz),front=far<n.hw+.6,h=sheer(floors);
+  rects.push([x0,z0,x1,z1]);const flat=house(town.at(fx,0,fz,ry),w,d,h,far<n.hw+14);
+  if(front&&flat)for(let k=0;k<w/9;k++)fans.push([fx-ux*.9+(ux?0:(k+.5)*9-w/2),h+.2,fz-uz*.9+(ux?(k+.5)*9-w/2:0),ry]);
+  if(front&&w>4.5)signSpots.push([fx+ux*.3,fz+uz*.3,ry,w])}
+// made-up houses where the map has a gap, so there is always something to see at the edge of the street
+function row(x0,z0,x1,z1,hw,sides=[1,-1]){
   const L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L;
-  for(const s of[1,-1]){
-    const nx=-uz*s,nz=ux*s;                       // outward from street
-    const ry=Math.atan2(-nx,-nz);                 // house +z looks back at the street
-    for(const lay of[0,1])for(let a=-20;a<L+20;){
+  for(const s of sides){
+    const nx=-uz*s,nz=ux*s,ry=Math.atan2(-nx,-nz);                 // outward from the street, and house +z looks back at it
+    for(const lay of[0,1])for(let a=-14;a<L+14;){
       let w=lay?rr(8,12):rr(5,8.5),ok=false;
-      for(;w>=2.6&&!ok;w-=1.3){
-        const d=lay?9:7.5,off=hw+.25+(lay?rr(8.6,10):0),c=a+w/2;
-        const fx=x0+ux*c+nx*off,fz=z0+uz*c+nz*off,bx=fx+nx*d,bz=fz+nz*d,ex=Math.abs(ux)*w/2,ez=Math.abs(uz)*w/2;
+      for(;w>=1.2&&!ok;w-=.9)for(const d of lay?[9]:[7.5,4,2]){
+        const off=hw+.25+(lay?rr(8.6,10):0),c=a+w/2,fx=x0+ux*c+nx*off,fz=z0+uz*c+nz*off,bx=fx+nx*d,bz=fz+nz*d,ex=Math.abs(ux)*w/2,ez=Math.abs(uz)*w/2;
         const r=[Math.min(fx,bx)-ex,Math.min(fz,bz)-ez,Math.max(fx,bx)+ex,Math.max(fz,bz)+ez];
         if(!free(...r))continue;
         ok=true;rects.push(r);
-        const h=lay?rr(8.5,14):pick([6.3,6.6,8.6,9.4]);
-        const flat=house(town.at(fx,0,fz,ry),w,d,h,!lay);
-        if(!lay&&flat)fans.push([fx+nx*.9,h+.2,fz+nz*.9,ry]);
-        if(!lay&&w>4.5)signSpots.push([fx-nx*.64,fz-nz*.64,ry,w]);
-        a+=w+.12;break}
-      if(!ok)a+=1.2}
+        if(w<2.6||d<4)town.at(fx,0,fz,ry).mat(4).box(0,0,-d/2,w,5.2,d,'#a19c91').mat(3);       // a plain wall in the small gaps
+        else{const h=lay?rr(6.5,11):sheer(0),flat=house(town.at(fx,0,fz,ry),w,d,h,!lay);if(!lay&&flat)fans.push([fx+nx*.9,h+.2,fz+nz*.9,ry]);if(!lay&&w>4.5)signSpots.push([fx-nx*.3,fz-nz*.3,ry,w])}
+        a+=w+.05;break}
+      if(!ok)a+=.6}
   }}
-CORNERS.forEach((c,i)=>{const q=CORNERS[(i+1)%CORNERS.length];row(...c,...q,TUNE.halfWidth)});
-row(125,-9,125,9,4.4);row(50,-90,70,-90,4.4);
+CORNERS.forEach((c,i)=>{const last=i===CORNERS.length-1;row(...c,...CORNERS[(i+1)%CORNERS.length],TUNE.halfWidth,last?[1]:[1,-1])});
+row(163,-76,163,-54,4.4);row(72,-118,86,-118,4.4);
+
+// Kanduli Street runs beside a river: a flood wall, trees, and houses on the far bank
+function tree(x,z,h){town.at(x,0,z,rr(0,6)).mat(3).tube([0,0,0],[.3,h*.6,.1],.22,.14,'#5a4a3a').mat(5);
+  for(let k=0;k<420;k++){const a=rr(0,6.28),q=Math.acos(rr(-.6,1)),R=h*.36*(.55+.45*Math.cbrt(rnd())),X=.3+Math.cos(a)*Math.sin(q)*R*1.15,Y=h*.72+Math.cos(q)*R*.8,Z=Math.sin(a)*Math.sin(q)*R*1.15,s=rr(.26,.5),b=rr(0,6.28),t=rr(-.5,.5);
+    town.quad([X-Math.cos(b)*s,Y-t*s,Z-Math.sin(b)*s],[X+Math.sin(b)*s*.5,Y+.2*s,Z-Math.cos(b)*s*.5],[X+Math.cos(b)*s,Y+t*s,Z+Math.sin(b)*s],[X-Math.sin(b)*s*.5,Y+.1*s,Z+Math.cos(b)*s*.5],pick(['#6f9148','#5d8040','#86a052','#557539']),.8+.6*Y/h)}town.mat(3)}
+{const z=55+TUNE.halfWidth+.45;town.at(0,0,0,0).mat(0).box(81,0,z,186,4.35,.5,'#a5a096').box(81,4.35,z,186,.16,.7,'#b5b0a5').mat(3);
+ for(let x=-11;x<=173;x+=2.3)town.box(x,4.5,z,.07,.95,.07,'#6f7f86');for(const y of[4.95,5.4])town.tube([-12,y,z],[174,y,z],.035,.035,'#6f7f86',5);
+ for(let x=-6;x<172;x+=rr(13,24))tree(x,z+rr(2,4),rr(7.5,10.5));
+ for(const s of[-1,1])town.mat(0).box(s<0?-12:174,0,z+24,.6,4.4,48,'#a5a096').mat(3);
+ for(let x=-55;x<220;){const w=rr(6,13);house(town.at(x+w/2,0,128,Math.PI),w,9,sheer(0),true);x+=w+rr(0,1.5)}}
 
 // posts, wires, laundry and fiesta flags over the straights
 const wires=[];
 const sag=(a,b,s,n=8)=>{const o=[];for(let i=0;i<=n;i++){const t=i/n;o.push([lerp(a[0],b[0],t),lerp(a[1],b[1],t)-s*4*t*(1-t),lerp(a[2],b[2],t)])}return o};
 const wire=p=>{for(let i=0;i<p.length-1;i++)wires.push(...p[i],...p[i+1])};
-const CLOTH=['#f4f1e6','#e0523f','#3e7cb1','#ffd23f','#f29ab2','#6bb39b','#28454d'];
+const CLOTH=['#dcd8cc','#b5483a','#456f94','#d1ab45','#c58a98','#6d9a86','#2f444a'];
 let kind=0;
 CORNERS.forEach((c,i)=>{
   const q=CORNERS[(i+1)%CORNERS.length],L=Math.hypot(q[0]-c[0],q[1]-c[1]),ux=(q[0]-c[0])/L,uz=(q[1]-c[1])/L,nx=-uz,nz=ux,H=TUNE.halfWidth-.25;
@@ -96,19 +114,21 @@ scene.add(new THREE.LineSegments(wg,new THREE.LineBasicMaterial({color:'#2b2a2a'
 // solids: boxes that block the boat only at some water levels
 export const solids=[];
 // low bridge
-{const x=125,z=-11.8;town.at(x,0,z,0);
+// one at each end, so nobody can get trapped behind it. A boat already between them when the water rises may still leave
+for(const z of[-76.6,-53.4]){const x=163;town.at(x,0,z,0);
  town.box(0,4.25,0,9.4,.7,2.6,'#d8392b').box(0,4.95,1.2,9.4,.7,.12,'#ffd23f').box(0,4.95,-1.2,9.4,.7,.12,'#ffd23f');
  for(let i=-4;i<=4;i++)town.box(i*1.05,4.3,-1.33,.5,.6,.08,i%2?'#fff8ea':'#0d3338');
  for(const s of[-1,1])town.box(s*4.55,0,0,.5,4.3,2.4,'#a8a49a');
- solids.push({x,z,w:4.6,d:1.45,on:()=>state.level>BRIDGE_CLOSES})}
+ solids.push({x,z,w:4.6,d:1.45,on:o=>state.level>BRIDGE_CLOSES&&!(Math.abs(o.x-163)<6&&o.z>-78&&o.z<-52)})}
 // low roofs
-{for(let i=0;i<4;i++){const x=50.1+i*6.4;town.at(x,0,-90,0).box(0,0,0,5.2,1.1,8.4,pick(WALL));const cl=['#3f6b8f','#a2533b','#4d7d62','#b13f35'][i];
+{for(let i=0;i<3;i++){const x=73+i*6;town.at(x,0,-118,0).mat(0).box(0,0,0,5.2,1.1,8.4,pick(WALL)).mat(3);const cl=['#3f6b8f','#a2533b','#4d7d62','#b13f35'][i];
   town.yero([0,1.72,-4.5],[0,1.72,4.5],[2.8,1.1,4.5],[2.8,1.1,-4.5],cl,12).yero([0,1.72,-4.5],[0,1.72,4.5],[-2.8,1.1,4.5],[-2.8,1.1,-4.5],cl,12)}
- solids.push({x:60,z:-90,w:13.2,d:4.5,on:()=>state.level<ROOFS_OPEN})}
+ solids.push({x:79,z:-118,w:9.1,d:4.5,on:()=>state.level<ROOFS_OPEN})}
 // stalled jeepneys
-export const JEEPS=[[3.6,0,0,'#d8392b'],[-3.7,-52,0,'#3e7cb1'],[36.6,-70,0,'#ffd23f'],[108,-93.5,1,'#6bb39b'],[128.5,-58,0,'#f2a65a'],[60,51.4,1,'#d8392b'],[88.5,2,0,'#3e7cb1']];
+export const JEEPS=[[3.6,0,0,'#a8392d'],[-3.7,-72,0,'#3b6f9c'],[30,-114.4,1,'#c9a13a'],[98.6,-134,0,'#4f8f7c'],[128,-153.6,1,'#b8743c'],[166.6,-18,0,'#a8392d'],[84,51.4,1,'#3b6f9c']];
 for(const[x,z,r,c]of JEEPS){
   town.at(x,0,z,r*Math.PI/2);
+  town.mat(2).box(0,1.62,-1.72,1.9,.68,.05,'#2a363b').mat(3);for(const s of[-1,1])town.tube([s*1.17,.55,-3],[s*1.17,.55,2.9],.05,.05,'#d5d9da',6);town.box(0,.62,-3.17,1.1,.5,.06,'#d5d9da').box(0,.3,-3.25,2.2,.16,.14,'#d5d9da');
   town.box(0,.5,.6,2.3,1,4.6,'#c9ced0').box(0,.5,-2.4,1.9,.95,1.5,'#dfe3e4').box(0,1.5,.6,2.3,.12,4.6,c).box(0,2.35,.5,2.5,.22,5,c)
    .box(0,.75,.6,2.36,.4,4.5,c).box(0,2.57,.8,2.2,.1,3.6,'#fff8ea');
   for(let k=0;k<5;k++)for(const s of[-1,1])town.box(s*1.1,1.6,-1.6+k*1.05,.1,.8,.12,'#dfe3e4');
@@ -117,4 +137,4 @@ for(const[x,z,r,c]of JEEPS){
   solids.push({x,z,w:r?3.2:1.25,d:r?1.25:3.2,on:()=>state.level<JEEP_CLEAR})}
 // start arch
 {const m=town.at(0,0,20,0);for(const s of[-1,1])m.box(s*6.9,0,0,.5,12,.5,'#d8392b');m.box(0,12,0,14.6,.3,.7,'#ffd23f')}
-scene.add(new THREE.Mesh(town.geo(),townMat));
+const all=new THREE.Mesh(town.geo(),townMat);all.castShadow=all.receiveShadow=true;scene.add(all);

@@ -10,7 +10,7 @@ import {bangka,nameTag,sizeTag} from './boats.js';
 /* ---------- ghost: your fastest recorded race, replayed as a see-through boat ---------- */
 // Saved as {v,time,d}. d holds x, z, angle and distance covered (all times 100), ten times a second.
 // Raise V when the track changes, so old ghosts do not drive through the new walls.
-const KEY='bangka-ghost',V=1,HZ=10,W=4;
+const KEY='bangka-ghost',V=2,HZ=10,W=4;
 let ghost=null,rec=[],seek=0;
 try{ghost=ready(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 
@@ -39,7 +39,7 @@ export function gap(){                                           // seconds behi
 // The first mesh only fills the depth buffer, so the inside of the boat does not show through.
 const skin=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,color:'#c9f4f6',emissive:'#4fc4cf',emissiveIntensity:.45,transparent:true});
 const mesh=bangka(),shell=new THREE.Mesh(mesh.geometry,new THREE.MeshBasicMaterial({side:THREE.DoubleSide,colorWrite:false,transparent:true})),tag=nameTag('Ghost');
-mesh.material=skin;mesh.rotation.order='YXZ';mesh.renderOrder=2;shell.renderOrder=1;tag.renderOrder=3;mesh.add(shell);mesh.visible=tag.visible=false;scene.add(mesh,tag);
+mesh.material=skin;mesh.rotation.order='YXZ';mesh.renderOrder=2;shell.renderOrder=1;tag.renderOrder=3;mesh.add(shell);mesh.visible=tag.visible=false;for(const o of[mesh,shell])o.layers.set(1);scene.add(mesh,tag);
 
 export function ghostAt(){                                       // where the ghost is now, or null
   if(!ghost||state.mode!=='race'||state.time>=ghost.time)return null;

@@ -39,7 +39,9 @@ The boat drives forward by itself.
 - **Ghost:** your fastest recorded race comes back as a see-through boat. The number above the clock shows how far ahead (−) or behind (+) you are, in seconds. It is saved in your browser.
 - **Power-ups** (from balikbayan boxes): tabo splashes a rival's view, bangus leaves a slippery trail, walis tingting sweeps debris and blocks a tabo.
 
-The streets are an invented layout, not a map of Navotas.
+The race runs on a real block in NBBS Kaunlaran, Navotas, along Kanduli, Langaray and Dalag streets, with real building outlines from OpenStreetMap. It is 15% larger than life and the streets are wider so boats fit. The shortcuts, colors, heights of most houses, and houses in the map's gaps are made up.
+
+Map data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright). To rebuild it, run `python3 tools/build_map.py`.
 
 ## Test
 

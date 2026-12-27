@@ -4,7 +4,7 @@ import {POWER,RIVALS,BRIDGE_CLOSES} from './config.js';
 import {rr,clamp,lerp,wrap} from './utils.js';
 import {state} from './state.js';
 import {hug} from './track.js';
-import {scene,cam,sky} from './scene.js';
+import {scene,cam,sky,uni} from './scene.js';
 import {waveY,surgeY,water} from './waves.js';
 import {plain} from './mesher.js';
 import {crowd} from './crowd.js';
@@ -15,12 +15,13 @@ import {broomGeo,boxes,slicks,throws} from './powerups.js';
 import {NP,pv,pp,pa,pGeo} from './particles.js';
 import {hum} from './sound.js';
 import {music} from './music.js';
+import {mirror} from './mirror.js';
 
 /* ---------- camera and drawing ---------- */
 let camA=0,pull=0;const brooms=[0,1,2,3].map(()=>{const m=new THREE.Mesh(broomGeo,plain);m.scale.setScalar(2);m.rotation.order='YXZ';m.visible=false;scene.add(m);return m});
 const NS=46,sl=new Float32Array(NS*6),sq=[];for(let i=0;i<NS;i++)sq.push({a:Math.random()*6.28,r:rr(1,1.8),z:-Math.random()*22});
 const sGeo=new THREE.BufferGeometry();sGeo.setAttribute('position',new THREE.BufferAttribute(sl,3));
-const streak=new THREE.LineSegments(sGeo,new THREE.LineBasicMaterial({color:'#fffdf2',transparent:true,opacity:0,depthTest:false,depthWrite:false,fog:false}));streak.frustumCulled=false;streak.renderOrder=9;cam.add(streak);scene.add(cam);
+const streak=new THREE.LineSegments(sGeo,new THREE.LineBasicMaterial({color:'#fffdf2',transparent:true,opacity:0,depthTest:false,depthWrite:false,fog:false}));streak.frustumCulled=false;streak.renderOrder=9;streak.layers.set(1);cam.add(streak);scene.add(cam);
 const cp=new THREE.Vector3(),look=new THREE.Vector3();
 export function draw(dt){
   boat.position.set(state.b.x,state.b.y,state.b.z);boat.rotation.set(state.b.pitch,state.b.a,state.b.roll);
@@ -42,7 +43,7 @@ export function draw(dt){
   camA=state.snap?state.b.a:camA+wrap(state.b.a-camA)*(1-Math.exp(-5.5*dt));
   let cx=state.b.x+Math.sin(camA)*dist,cz=state.b.z+Math.cos(camA)*dist;const h=hug(cx,cz);
   if(h.slack<.9){const d=h.d||1;cx=h.x+(cx-h.x)/d*(h.hw-.9);cz=h.z+(cz-h.z)/d*(h.hw-.9)}
-  const under=Math.abs(state.b.x-125)<5&&Math.abs(state.b.z+5)<13&&state.level<BRIDGE_CLOSES;
+  const under=Math.abs(state.b.x-163)<5&&Math.abs(state.b.z+70)<13&&state.level<BRIDGE_CLOSES;
   cp.set(cx,state.level+(under?1.75:hi)+surgeY(cx,cz)*.8,cz);cam.position.lerp(cp,state.snap?1:1-Math.exp(-9*dt));
   look.set(state.b.x-Math.sin(state.b.a)*5,state.level+(state.mode==='race'||state.mode==='count'?1.5:tall?.9:1.6),state.b.z-Math.cos(state.b.a)*5);cam.lookAt(look);
   if(state.shake&&!calm)cam.position.x+=(Math.random()-.5)*state.shake*.35,cam.position.y+=(Math.random()-.5)*state.shake*.35;
@@ -51,7 +52,8 @@ export function draw(dt){
   if(streak.visible){const kx=Math.max(.75,cam.aspect);for(let i=0;i<NS;i++){const q=sq[i];q.z+=sp*2*dt;if(q.z>-1){q.z=-16-Math.random()*8;q.a=Math.random()*6.28}
       const x=Math.cos(q.a)*q.r*2.6*kx,y=Math.sin(q.a)*q.r*2.6;sl.set([x,y,q.z,x,y,q.z-1.2-so*3],i*6)}sGeo.attributes.position.needsUpdate=true}
 cam.updateProjectionMatrix();state.snap=false;
-  sky.position.copy(cam.position);water.position.set(60,state.level,-18);
+  sky.position.copy(cam.position);water.position.set(98,state.level,-48);
+  [state.b,...RIVALS].forEach((o,i)=>uni.uB.value[i].set(o.x,o.z,Math.sin(o.a),Math.cos(o.a)));mirror();
   renderer.render(scene,cam);
   hum(dt,sp,rush,fans);music();
 }

@@ -15,7 +15,7 @@ import {choose} from './pilot.js';
 import {callSurge} from './surge.js';
 
 /* ---------- boat physics, collisions and checkpoints ---------- */
-const GATES=[[0,-45],[108,-90],[125,40],[0,20]];        // checkpoints, the last is the finish line
+const GATES=[[0,-45],[125,-150],[163,20],[0,20]];        // checkpoints, the last is the finish line
 export function drive(o,steer,go,dt){                            // same physics for every boat
   const me=o===state.b,fx=-Math.sin(o.a),fz=-Math.cos(o.a),fw=o.vx*fx+o.vz*fz;
   o.w+=(steer*TUNE.turn*clamp(Math.abs(fw)/9,.25,1)*(fw<-1?-1:1)-o.w)*Math.min(1,TUNE.turnSnap*dt);
@@ -34,7 +34,7 @@ export function drive(o,steer,go,dt){                            // same physics
   else if(me&&state.mode==='race'&&h.slack<R+.95&&sp>15&&state.T-state.hitAt>.5){state.skim+=dt;gain(FUN.skim*dt);puff(o.x+(o.x-h.x)/(h.d||1)*2,state.level+.3,o.z+(o.z-h.z)/(h.d||1)*2,o.vx*.4,2.5,o.vz*.4,.3,.4,0,1);if(state.skim>.55){state.skim=-.8;gain(.06,'Dikit!')}}
   else if(me&&state.skim>0)state.skim=0;
   // jeepneys, bridge, low roofs
-  for(const s of solids)if(s.on()){const cx=clamp(o.x,s.x-s.w,s.x+s.w),cz=clamp(o.z,s.z-s.d,s.z+s.d);let dx=cx-o.x,dz=cz-o.z,d=Math.hypot(dx,dz);
+  for(const s of solids)if(s.on(o)){const cx=clamp(o.x,s.x-s.w,s.x+s.w),cz=clamp(o.z,s.z-s.d,s.z+s.d);let dx=cx-o.x,dz=cz-o.z,d=Math.hypot(dx,dz);
     if(me&&state.mode==='race'){if(d<R+1.7&&sp>14){if(s.near==null)s.near=state.T}else if(d>R+2.4&&s.near!=null){if(state.hitAt<s.near-.3&&state.T-s.near<2)gain(FUN.nearMiss,'Muntik na!');s.near=null}}
     if(d<R){if(d<1e-4){const ox=s.w+R-Math.abs(o.x-s.x),oz=s.d+R-Math.abs(o.z-s.z);if(ox<oz){dx=o.x>s.x?-1:1;dz=0;o.x-=dx*ox}else{dx=0;dz=o.z>s.z?-1:1;o.z-=dz*oz}}
       else{dx/=d;dz/=d;o.x-=dx*(R-d);o.z-=dz*(R-d)}
@@ -45,8 +45,10 @@ export function drive(o,steer,go,dt){                            // same physics
 
   // going nowhere: swing the bow back along the street
   o.stuck=go>0&&Math.hypot(o.vx,o.vz)<(o.stuck>.45?5:3)?o.stuck+dt:0;
+  // a wedged boat can bounce at some speed without getting anywhere, so also watch the distance it really covers
+  if(go<=0||Math.hypot(o.x-o.ax,o.z-o.az)>3){o.ax=o.x;o.az=o.z;o.still=0}else o.still+=dt;
   const n=nearest(PATHS[0],o.x,o.z);
-  if(o.stuck>.45){o.route=0;const ix=n.x+n.tx*7-o.x,iz=n.z+n.tz*7-o.z;o.a=wrap(o.a+clamp(wrap(Math.atan2(-ix,-iz)-o.a),-3.2*dt,3.2*dt));o.w=0;o.vx+=(n.x-o.x)*9.6*dt;o.vz+=(n.z-o.z)*9.6*dt}
+  if(o.stuck>.45||(o.still>1.2&&Math.hypot(o.vx,o.vz)<8)){o.route=0;const ix=n.x+n.tx*7-o.x,iz=n.z+n.tz*7-o.z;o.a=wrap(o.a+clamp(wrap(Math.atan2(-ix,-iz)-o.a),-3.2*dt,3.2*dt));o.w=0;o.vx+=(n.x-o.x)*9.6*dt;o.vz+=(n.z-o.z)*9.6*dt}
 
   // checkpoints and distance covered
   const g=GATES[o.gate];
