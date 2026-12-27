@@ -7,7 +7,7 @@ import {solids} from './town.js';
 import {sgA,sgB} from './signs.js';
 import {lilies,drums,fish} from './floaters.js';
 import {boxes,slicks,throws} from './powerups.js';
-import {tone,audio} from './sound.js';
+import {tone,audio,cheer,fanfare} from './sound.js';
 import {showItem,say} from './messages.js';
 import {place,board,ORD} from './standings.js';
 import {resetGhost,saveGhost,ghostTime} from './ghost.js';
@@ -22,11 +22,11 @@ export function boards(){const A=state.level<=BRIDGE_CLOSES,B=state.level>=ROOFS
   if(B!==state.bB){state.bB=B;sgB.repaint('Shortcut',B?'#1f8a5b':'#d8392b','#fff',B?'Rooftops: open':'Rooftops: blocked')}}
 export function crossed(){state.laps.push(state.time-state.laps.reduce((a,c)=>a+c,0));state.b.lap++;
   if(state.b.lap>TUNE.laps){finish();return}
-  tone(440,880,.5);
+  tone(440,880,.5);cheer(.7);
   say('Tumataas ang tubig!',state.b.lap===2?'Rooftop shortcut opens this lap':'Bridge is blocked. Ride over the jeepneys!',3.4)}
 function finish(){const pl=place();state.b.fin=state.time;state.mode='done';state.b.lap=3;
   board();
-  tone(523,1046,.7);let best=null;try{best=+localStorage.getItem('bangka-best')||null}catch(e){}
+  fanfare(pl===1);cheer(pl===1?1.6:1);let best=null;try{best=+localStorage.getItem('bangka-best')||null}catch(e){}
   const rec=!best||state.time<best;if(rec)try{localStorage.setItem('bangka-best',state.time)}catch(e){}
   const first=!ghostTime(),fresh=saveGhost();
   $('total').textContent=pl===1?'Panalo!':ORD[pl-1]+' place';$('best').textContent=rec?'New best time: '+fmt(state.time):fmt(state.time)+'. Your best: '+fmt(best);

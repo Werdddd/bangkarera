@@ -13,7 +13,8 @@ import {drawGhost} from './ghost.js';
 import {drums,lilies,fish} from './floaters.js';
 import {broomGeo,boxes,slicks,throws} from './powerups.js';
 import {NP,pv,pp,pa,pGeo} from './particles.js';
-import {eng,engG,AC,windG,windF} from './sound.js';
+import {hum} from './sound.js';
+import {music} from './music.js';
 
 /* ---------- camera and drawing ---------- */
 let camA=0,pull=0;const brooms=[0,1,2,3].map(()=>{const m=new THREE.Mesh(broomGeo,plain);m.scale.setScalar(2);m.rotation.order='YXZ';m.visible=false;scene.add(m);return m});
@@ -33,7 +34,7 @@ export function draw(dt){
   for(const d of drums)d.o.position.set(d.x,state.level+waveY(d.x,d.z,state.T)+.12,d.z),d.o.rotation.set(Math.sin(state.T*1.3+d.X)*.15,0,Math.cos(state.T*1.1+d.Z)*.15);
   for(const q of lilies)q.o.visible=!(q.off>0),q.o.position.set(q.x,state.level+waveY(q.x,q.z,state.T)-.02,q.z);
   for(const q of fish){q.o.visible=q.off<=0;q.o.position.set(q.x,state.level+1.15+Math.sin(state.T*2.5+q.x)*.2,q.z);q.o.rotation.y=state.T*1.6+q.z}
-  for(const p of crowd){const near=Math.hypot(p.position.x-state.b.x,p.position.z-state.b.z)<40;p.position.y=p.userData.y+(near?Math.abs(Math.sin(state.T*p.userData.f+p.userData.o))*.45:0)}
+  let fans=0;for(const p of crowd){const far=Math.hypot(p.position.x-state.b.x,p.position.z-state.b.z),near=far<40;fans=Math.max(fans,1-far/40);p.position.y=p.userData.y+(near?Math.abs(Math.sin(state.T*p.userData.f+p.userData.o))*.45:0)}
   for(let i=0;i<NP;i++){const p=pv[i],k=Math.max(0,p.life/p.max);pp[i*3]=p.x;pp[i*3+1]=k?p.y:-50;pp[i*3+2]=p.z;pa[i*3]=p.s*(p.flat?1+(1-k)*1.8:1);pa[i*3+1]=k*(p.flat?.5:.85);pa[i*3+2]=p.tint||0}
   pGeo.attributes.position.needsUpdate=pGeo.attributes.k.needsUpdate=true;
   const tall=cam.aspect<.8,sp=Math.hypot(state.b.vx,state.b.vz),rush=clamp((sp-17)/16,0,1);
@@ -52,6 +53,6 @@ export function draw(dt){
 cam.updateProjectionMatrix();state.snap=false;
   sky.position.copy(cam.position);water.position.set(60,state.level,-18);
   renderer.render(scene,cam);
-  if(eng){const on=state.mode==='race'||state.mode==='count';engG.gain.setTargetAtTime(on?.1:0,AC.currentTime,.1);eng.frequency.setTargetAtTime(48+Math.abs(state.b.nf||0)*2.6+(state.b.on?26:0),AC.currentTime,.06);if(windG){windG.gain.setTargetAtTime(on?.02+rush*rush*.32:0,AC.currentTime,.12);windF.frequency.setTargetAtTime(450+sp*32,AC.currentTime,.12)}}
+  hum(dt,sp,rush,fans);music();
 }
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;

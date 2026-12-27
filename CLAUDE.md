@@ -23,7 +23,8 @@
 - `scene.js`, `signs.js`, `crowd.js`, `boats.js`, `floaters.js`, `powerups.js` (models), `particles.js`: the rest of what you see.
 - `physics.js`: `drive()`, physics for every boat. `pilot.js`: rival steering. `powers.js`: power-up effects. `surge.js`: the surge wave. `race.js`: reset, laps, finish.
 - `ghost.js`: records your race, replays the fastest one as a see-through boat, and works out the time gap.
-- `step.js`: one 1/60 s tick. `camera.js`: `draw()`, camera and rendering. `hud.js`, `messages.js`, `standings.js`, `input.js`, `sound.js`: interface and audio.
+- `step.js`: one 1/60 s tick. `camera.js`: `draw()`, camera and rendering. `hud.js`, `messages.js`, `standings.js`, `input.js`: interface.
+- `sound.js`: motor, water, crowd and effects. `music.js`: the notes and the mix for each lap. All made in code, no audio files.
 
 ## Gotchas
 
@@ -32,6 +33,7 @@
 - A blocked shortcut must start flush with the street edge. A gap there traps boats.
 - Run `python3 tests/simulate.py` after changing physics, the track or rivals.
 - The best time is saved in localStorage as `bangka-best`. Keep the key.
+- Connect new sounds to `bus`, not `master`, so the limiter catches them.
 - The ghost is saved as `bangka-ghost`. Raise `V` in `ghost.js` when the track changes, or old ghosts drive through the new walls.
 
 ## Not verified

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {state} from './state.js';
 import {scene} from './scene.js';
+import {splash} from './sound.js';
 
 /* ---------- foam and spray ---------- */
 export const NP=460,pp=new Float32Array(NP*3),pa=new Float32Array(NP*3),pv=[];let pi_=0;
@@ -11,4 +12,4 @@ export const foam=new THREE.Points(pGeo,new THREE.ShaderMaterial({transparent:tr
   fragmentShader:'varying float a,c;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(mix(vec3(.96,.93,.82),vec3(1.,.78,.12),c),a*smoothstep(.5,.3,d));}'}));
 foam.frustumCulled=false;scene.add(foam);
 export function puff(x,y,z,vx,vy,vz,s,max,flat,tint=0){Object.assign(pv[pi_=(pi_+1)%NP],{x,y,z,vx,vy,vz,s,max,life:max,flat,tint})}
-export function burst(x,z,n,p=4){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=Math.random()*p;puff(x,state.level+.2,z,Math.cos(a)*v,2+Math.random()*p,Math.sin(a)*v,.35+Math.random()*.3,.7,0)}}
+export function burst(x,z,n,p=4){splash(x,z,n);for(let i=0;i<n;i++){const a=Math.random()*6.28,v=Math.random()*p;puff(x,state.level+.2,z,Math.cos(a)*v,2+Math.random()*p,Math.sin(a)*v,.35+Math.random()*.3,.7,0)}}
