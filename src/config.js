@@ -4,8 +4,8 @@ export const TUNE={thrust:20,drag:.8,grip:2.5,turn:1.95,turnSnap:6,boostThrust:1
 export const BRIDGE_CLOSES=2.7, ROOFS_OPEN=1.95, JEEP_CLEAR=2.85;
 
 export const RIVALS=[ // pace: 1 = same engine as yours. help: how strongly each one keeps close to you. boat and rider: see hulls.js and riders.js
-  {name:'Totoy',boat:'karera',rider:'jun',hull:'#2f7fa8',trim:'#fff8ea',shirt:'#f4f1e6',style:'clean',pace:1.04,help:.34,lane:-1.6,mass:1,cut:.35},
-  {name:'Bangga',boat:'pangisda',rider:'rey',hull:'#2b3a3d',trim:'#e0523f',shirt:'#e0523f',style:'ram',pace:1.03,help:.36,lane:1.8,mass:1.7,cut:.35},
+  {name:'Totoy',boat:'karera',rider:'bobet',hull:'#2f7fa8',trim:'#fff8ea',shirt:'#1c55c0',style:'clean',pace:1.04,help:.34,lane:-1.6,mass:1,cut:.35},
+  {name:'Bangga',boat:'pangisda',rider:'kerwin',hull:'#2b3a3d',trim:'#e0523f',shirt:'#e0523f',style:'ram',pace:1.03,help:.36,lane:1.8,mass:1.7,cut:.35},
   {name:'Tsamba',boat:'klasiko',rider:'liza',hull:'#2f8f5b',trim:'#ffd23f',shirt:'#f29ab2',style:'gamble',pace:1.03,help:.32,lane:0,mass:1,cut:1}];
 export const FUN={driftMin:.5,driftBurst:.75,nearMiss:.2,skim:.09,surgeSpeed:31,surgePush:15,surgeHeight:1.7};
 

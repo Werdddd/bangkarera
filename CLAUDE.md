@@ -26,7 +26,7 @@
 - `waves.js`: `WAVES`, `waveY()`, `surgeY()`: one wave formula used by both the JavaScript and the shaders. Change them together or boats stop matching the water.
 - `surface.js`: the noise picture used by walls, water and clouds. `mirror.js`: water reflections.
 - `mesher.js`: `Mesher` builds the geometry; `mat()` picks the surface that `townMat` weathers. `town.js`: the whole town as one mesh, to keep draw calls low, and `solids`, obstacles with an `on()` test that depends on the water level.
-- `hulls.js`: `HULLS`, the boats you can choose. `riders.js`: `RIDERS`, the people. Add an entry to either list and it shows up in the menu. `sculpt.js`: melts simple shapes into smooth bodies. `finish.js`: the surfaces (`M`) of boats and riders. `boats.js`: puts them together (`setRide()`, `PICK`). `garage.js`: the camera on the choosing screens and the opening shot.
+- `hulls.js`: `HULLS`, the boats you can choose. `riders.js`: `RIDERS`, the people; `face` sets each person's features. `hair.js`: `HAIR`, the hair styles, made of separate locks, and the beards. Add an entry to either list and it shows up in the menu. `sculpt.js`: melts simple shapes into smooth bodies. `finish.js`: the surfaces (`M`) of boats and riders. `boats.js`: puts them together (`setRide()`, `PICK`). `garage.js`: the camera on the choosing screens and the opening shot.
 - `scene.js`, `signs.js`, `crowd.js`, `floaters.js`, `powerups.js` (models), `particles.js`: the rest of what you see.
 - `physics.js`: `drive()`, physics for every boat. `pilot.js`: rival steering. `powers.js`: power-up effects, and `ODDS`, the chances by race position. `reel.js`: the spinning picker at the top. `surge.js`: the surge wave. `race.js`: reset, laps, finish.
 - `ghost.js`: records your race, replays the fastest one as a see-through boat, and works out the time gap.
@@ -47,7 +47,7 @@
 - Run `python3 tests/simulate.py` after changing physics, the track or rivals.
 - To add a power-up: icon, label and note in `powerups.js`, chances in `ODDS`, effect in `useItem()`. Add it to `ALONE` only if it is useful with no rivals. Attacks must go through `blocked()` and, when aimed at the player, `rested()`.
 - Boats only look different. Physics is the same for all, so best times and ghosts stay fair. The choice is saved as `bangka-ride`.
-- Every rider sits at `SEAT` with a hand at `GRIP` (`riders.js`), so any rider fits any boat. New hulls must keep the seat and tiller there.
+- Every rider sits at `SEAT` with both hands on `WHEEL` (`riders.js`), so any rider fits any boat. New hulls must keep the seat there and call `helm()` for the steering wheel.
 - `sculpt()` cannot make walls thinner than about one cell: they come out torn. Keep hats and sleeves solid.
 - A rival changes rider when you pick the same one. Rivals are built after the menu appears (`todo`).
 - The best time is saved in localStorage as `bangka-best`. Keep the key.

@@ -42,7 +42,7 @@ with sync_playwright() as p:
             page.evaluate("a=>{bangka.put(...a,1,1);for(let i=0;i<4;i++)bangka.step(1/60);bangka.put(...a,1,1);for(let i=0;i<30;i++)bangka.draw(.03)}", [x, z, a])
             shoot(page, "map-" + name, 640, 400)
             page.close()
-    for kind, key, ids, view, w, h in (("riders", "rider", "RIDERS", [.42, 1.62, 1.75, 1.5, .98], 240, 240), ("boats", "hull", "HULLS", [.95, 2.2, 8.4, .35, 0], 330, 220)):
+    for kind, key, ids, view, w, h in (("riders", "rider", "RIDERS", [.42, 1.72, 1.4, 1.57, 1], 240, 240), ("boats", "hull", "HULLS", [.95, 2.2, 8.4, .35, 0], 330, 220)):
         if kind not in want:
             continue
         page = open_map("kaunlaran", w, h)

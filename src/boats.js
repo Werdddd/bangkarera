@@ -9,7 +9,7 @@ import {RIDERS,rider} from './riders.js';
 
 /* ---------- a boat with its rider: one mesh ---------- */
 export const PICK={hull:HULLS[0].id,rider:RIDERS[0].id};             // your choice, saved in this browser
-try{const p=JSON.parse(localStorage.getItem('bangka-ride'));if(HULLS.some(h=>h.id===p?.hull))PICK.hull=p.hull;if(RIDERS.some(r=>r.id===p?.rider))PICK.rider=p.rider}catch(e){}
+try{const p=JSON.parse(localStorage.getItem('bangka-ride'));if(HULLS.some(h=>h.id===p?.hull))PICK.hull=p.hull;const old={jun:'bobet',rey:'kerwin'};if(old[p?.rider])p.rider=old[p.rider];if(RIDERS.some(r=>r.id===p?.rider))PICK.rider=p.rider}catch(e){}
 function join({g},r){                                                // hull triangles, then the rider's
   const n=g.attributes.position.count,out=new THREE.BufferGeometry(),set=(k,a,b,s)=>{const v=new Float32Array(a.length+b.length);v.set(a);v.set(b,a.length);out.setAttribute(k,new THREE.BufferAttribute(v,s))};
   for(const[k,j]of[['position','pos'],['normal','nor'],['color','color']])set(k,g.attributes[k].array,r[j],3);

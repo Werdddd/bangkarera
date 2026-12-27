@@ -1,6 +1,6 @@
 import {Mesher} from './mesher.js';
 import {M} from './finish.js';
-import {GRIP,world} from './riders.js';
+import {WHEEL,SEAT,SIZE,world} from './riders.js';
 import {clamp,lerp} from './utils.js';
 
 /* ---------- the boats you can choose. They only look different: every boat drives the same ---------- */
@@ -14,7 +14,7 @@ export const HULLS=[
   {id:'styro',name:'Balsang Styro',note:'Styrofoam blocks, plywood and a lot of rope',hull:'#ece9df',trim:'#2f7fb5',title:'',sign:[0,0,0,0],make:styro}];
 
 /* ---------- pieces ---------- */
-const TAU=Math.PI*2,HAND=world(GRIP);
+const TAU=Math.PI*2;
 function block(m,x,y,z,w,h,d,col,b=.02){                             // a box with worn edges, y is the bottom
   const X=w/2,Z=d/2,B=Math.min(b,X*.9,Z*.9,h*.45),ring=(i,t)=>{const a=X-(t?B:0),c=Z-(t?B:0),k=t?0:B;return[[-a+k,-c],[a-k,-c],[a,-c+k],[a,c-k],[a-k,c],[-a+k,c],[-a,c-k],[-a,-c+k]].map(p=>[x+p[0],y+i,z+p[1]])};
   const R=[ring(0,1),ring(B,0),ring(h-B,0),ring(h,1)];
@@ -60,11 +60,15 @@ function engine(m,col,x=0,y=.62){                                   // small pet
   block(m.mat(M.paint),x-.03,y+.44,z-.02,.34,.15,.25,col,.045);can(m.mat(M.metal),[x-.03,y+.58,z-.02],[x-.03,y+.62,z-.02],.035,'#24282a','y',14);
   can(m.mat(M.metal),[x-.2,y+.3,z+.02],[x-.2,y+.3,z+.24],.062,'#6b5a4c','z',14);pipe(m,[[x-.1,y+.3,z-.02],[x-.2,y+.3,z+.02]],.024,'#5a4a3e');pipe(m,[[x-.2,y+.3,z+.24],[x-.22,y+.34,z+.34]],.018,'#4a3c32');
   block(m.mat(M.plastic),x+.05,y+.24,z+.17,.15,.16,.09,'#1e2326',.02);
-  // shaft, propeller and the tiller to the rider's hand
+  // shaft and propeller
   pipe(m.mat(M.metal),[[x,y+.13,z+.15],[x,y+.17,z+.86],[x,-.32,z+1.75]],.024,'#8d9295');block(m,x,y+.12,z+.8,.07,.09,.13,'#5a6064',.02);pipe(m,[[x,y+.06,z+.9],[x,-.16,z+1.5]],.013,'#4d5356');
   for(let i=0;i<3;i++){const a=i/3*TAU;block(m.mat(M.metal).at(x,-.32,z+1.75,0),Math.cos(a)*.08,Math.sin(a)*.08-.03,0,.1,.06,.02,'#b09a5a',.008);m.at(0,0,0,0)}
-  tiller(m,[x+.02,y+.3,z-.1])}
-function tiller(m,from){const h=HAND,d=[h[0]-from[0],h[1]-from[1],h[2]-from[2]],l=Math.hypot(...d),e=h.map((v,j)=>v+(j===2?-.09:0));pipe(m.mat(M.metal),[from,[lerp(from[0],h[0],.55),h[1]+.01,lerp(from[2],h[2],.5)],[h[0],h[1],h[2]+.14]],.014,'#83898c');m.mat(M.rubber).tube([h[0],h[1],h[2]+.14],e,.0195,.0195,'#17191b',10);disc(m,e,'z',.0195,'#17191b',10)}
+  helm(m)}
+function helm(m,col='#6f4a2b'){                                     // the steering wheel on its post, right where riders hold it
+  const {c,r,up,out}=WHEEL,P=(a,k,f=0)=>world(c.map((v,i)=>v+(i?0:Math.cos(a)*r*k)+up[i]*Math.sin(a)*r*k+out[i]*f)),N=28;
+  m.mat(M.rubber);for(let i=0;i<N;i++)m.tube(P(i/N*TAU,1),P((i+1)/N*TAU,1),.0155,.0155,'#1b1d20',8);
+  m.mat(M.metal);for(const a of[.33,Math.PI-.33,-Math.PI/2])m.tube(P(a,.97),P(a,.1,.012),.0085,.011,'#a9aeb0',7);can(m,P(0,0,-.006),P(0,0,.03),.03,'#c9a24a','z',14);
+  const z=SEAT[2]+(c[2]-.2)*SIZE,hub=P(0,0,.03);pipe(m.mat(M.metal),[P(0,0,.02),[0,hub[1]-.05,z+.03],[0,.17,z]],.024,'#7d8488',12);block(m.mat(M.wood),0,.15,z,.24,.05,.2,col,.012)}
 const jug=(m,x,y,z,col)=>{block(m.mat(M.plastic),x,y,z,.19,.26,.13,col,.035);can(m,[x+.04,y+.26,z],[x+.04,y+.3,z],.024,'#c23a2a','y',10);pipe(m,[[x-.07,y+.25,z],[x-.05,y+.29,z],[x+.01,y+.28,z]],.011,col,6)};
 const tire=(m,x,y,z,s)=>{m.mat(M.rubber);for(let i=0;i<18;i++)for(let k=0;k<8;k++){const P=(i,k)=>{const a=i/18*TAU,b=k/8*TAU,r=.17+Math.cos(b)*.052;return[x+s*Math.sin(b)*.05,y+Math.cos(a)*r,z+Math.sin(a)*r]};m.quad(P(i,k),P(i+1,k),P(i+1,k+1),P(i,k+1),'#1c1e20')}};
 const crate=(m,x,y,z,w,h,d,col)=>{m.mat(M.plastic);for(const s of[-1,1]){block(m,x+s*(w/2-.012),y,z,.024,h,d,col,.006);block(m,x,y,z+s*(d/2-.012),w,h,.024,col,.006);for(const k of[.3,.62])block(m,x+s*(w/2+.001),y+h*k,z,.01,.03,d*.82,'#0f1a22',.002).mat(M.plastic),block(m,x,y+h*k,z+s*(d/2+.001),w*.82,.03,.01,'#0f1a22',.002)}block(m,x,y+h-.03,z,w+.03,.03,.02,col,.004);block(m,x,y+.01,z,w-.02,.02,d-.02,col,.004)};
@@ -113,7 +117,7 @@ function rescue(m,c){
   m.mat(M.rubber);block(m,0,.04,.35,1.0,.1,4.3,'#3a4046',.02);for(let i=0;i<9;i++)block(m,0,.135,2.1-i*.48,.86,.014,.4,'#4a5157',.004);m.tri([-.5,.12,-1.75],[.5,.12,-1.75],[0,.36,-2.75],'#3a4046');
   block(m.mat(M.paint),0,-.08,2.5,1.0,.62,.07,'#c9cdca',.015);block(m.mat(M.plastic),0,.14,1.06,.62,.42,.42,'#2f353a',.04);block(m.mat(M.rubber),0,.5,1.06,.64,.06,.44,'#15181a',.025);block(m.mat(M.plastic),0,.32,-.45,.9,.05,.26,'#2f353a',.02);
   // outboard
-  const z=2.78;block(m.mat(M.plastic),0,.7,z,.36,.36,.5,'#23282c',.1);block(m,0,.86,z,.366,.05,.506,'#d8d5ca',.02);block(m,0,.52,z,.3,.2,.4,'#1b1f22',.05);block(m.mat(M.metal),0,-.42,z+.04,.13,.96,.2,'#2b3034',.03);block(m,0,-.12,z+.08,.3,.02,.38,'#2b3034',.006);can(m,[0,-.4,z-.1],[0,-.4,z+.26],.065,'#2b3034','z',12);block(m,0,.42,z-.2,.24,.24,.14,'#4a5054',.02);tiller(m,[0,.72,z-.2]);
+  const z=2.78;block(m.mat(M.plastic),0,.7,z,.36,.36,.5,'#23282c',.1);block(m,0,.86,z,.366,.05,.506,'#d8d5ca',.02);block(m,0,.52,z,.3,.2,.4,'#1b1f22',.05);block(m.mat(M.metal),0,-.42,z+.04,.13,.96,.2,'#2b3034',.03);block(m,0,-.12,z+.08,.3,.02,.38,'#2b3034',.006);can(m,[0,-.4,z-.1],[0,-.4,z+.26],.065,'#2b3034','z',12);block(m,0,.42,z-.2,.24,.24,.14,'#4a5054',.02);helm(m,'#2f353a');
   coil(m,.18,.16,-1.3,.17,'#f1ede0');block(m.mat(M.paint),-.22,.15,-1.25,.26,.17,.34,'#c3271e',.03);block(m,-.22,.322,-1.25,.05,.004,.16,'#f4f1e8',.001);block(m,-.22,.322,-1.25,.16,.004,.05,'#f4f1e8',.001);
   // life ring
   for(let i=0;i<28;i++)for(let k=0;k<10;k++){const P=(i,k)=>{const a=i/28*TAU,b=k/10*TAU,r=.24+Math.cos(b)*.06;return[Math.cos(a)*r,.2+Math.sin(b)*.05,.28+Math.sin(a)*r]};m.mat(M.plastic).quad(P(i,k),P(i+1,k),P(i+1,k+1),P(i,k+1),i%7<2?'#f3f0e6':'#e4571b')}}

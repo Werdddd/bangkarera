@@ -33,7 +33,7 @@ export function finish(){
         if(${is('check')}){vec2 k=abs(fract(vec2(p.x+n1.r*.02,p.y+n1.g*.02)*13.)-.5);float e=fwidth(p.x)*13.+.02;c*=mix(vec3(.5,.56,.62),vec3(1.),smoothstep(.12-e,.12+e,k.x))*mix(vec3(.62,.68,.74),vec3(1.),smoothstep(.12-e,.12+e,k.y));}
         if(${is('dots')}){vec2 k=p*17.;k.x+=.5*mod(floor(k.y),2.);vec2 id=floor(k);k=fract(k)-.5;float a=atan(k.y,k.x)+id.x,r=.24+.07*cos(a*5.),e=fwidth(length(k))+.02;c=mix(c,vec3(.72,.5,.62),(1.-smoothstep(r-e,r+e,length(k)))*.9);c=mix(c,vec3(.75,.55,.15),1.-smoothstep(.07,.1+e,length(k)));}
         if(${is('vest')}){float e=fwidth(vO.y);c=mix(c,vec3(.02,.022,.026),1.-smoothstep(.014-e,.014+e,min(abs(vO.y-.818),abs(vO.y-.998))));c=mix(c,vec3(.72,.74,.7),1.-smoothstep(.018-e,.018+e,abs(vO.y-.908)));}
-        if(${is('printed','vest')}&&vQ.z>.25){vec2 u=vec2(vO.x/.4+.5,(vO.y-.88)/.36);if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 d=texture2D(uP,vec2(u.x,u.y*.74));c=mix(c,d.rgb*(.85+.2*n2.r),d.a*.95);}}}
+        if(${is('printed','vest')}&&(vQ.z>.25||(vQ.z<-.25&&vM<9.5))){vec2 u=vec2(vO.x*sign(vQ.z)/.4+.5,(vO.y-(vQ.z<0.?.82:.88))/.36);if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<.95){vec4 d=texture2D(uP,vec2(u.x,u.y*.74));c=mix(c,d.rgb*(.85+.2*n2.r),d.a*.95);}}}
       else if(${is('hair')}){float st=texture2D(uN,vec2(p.x*9.,p.y*.8)).r;c*=.6+.8*st;hgt=st*.004;rough=.45;gloss=.3;}
       else if(${is('paint','named','tube')}){
         if(!${is('paint')}){float sd=sign(vO.x);vec2 u=vec2(.5-sd*(vO.z-uD.x)/(2.*uD.z),.5+(vO.y-uD.y)/(2.*uD.w));if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.&&vQ.x*sd>.2){vec4 d=texture2D(uP,vec2(u.x,.75+u.y*.25));c=mix(c,d.rgb,d.a);}}

@@ -59,7 +59,7 @@ The boat drives forward by itself.
 Choose both before a race. Drag to look around. All boats drive the same, so pick the one you like.
 
 - **Boats:** Klasiko, Pangkarera, Pangisda, Rescue, Balsang Drum, Balsang Styro
-- **Riders:** Mang Nestor, Ate Liza, Jun-jun, Aling Nena, Kuya Rey, Lola Ising
+- **Riders:** Mang Nestor, Ate Liza, Bobet, Aling Nena, Kuya Kerwin, Lola Ising
 
 ## Maps
 
