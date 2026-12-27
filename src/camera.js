@@ -8,7 +8,8 @@ import {scene,cam,sky} from './scene.js';
 import {waveY,surgeY,water} from './waves.js';
 import {plain} from './mesher.js';
 import {crowd} from './crowd.js';
-import {boat} from './boats.js';
+import {boat,sizeTag} from './boats.js';
+import {drawGhost} from './ghost.js';
 import {drums,lilies,fish} from './floaters.js';
 import {broomGeo,boxes,slicks,throws} from './powerups.js';
 import {NP,pv,pp,pa,pGeo} from './particles.js';
@@ -27,7 +28,8 @@ export function draw(dt){
   for(const q of boxes){q.o.visible=q.off<=0;q.o.position.set(q.x,state.level+.85+Math.sin(state.T*2+q.x)*.14,q.z);q.o.rotation.set(.12,state.T*.9+q.x,.1)}
   for(const q of slicks){q.o.position.set(q.x,state.level+waveY(q.x,q.z,state.T)+.2,q.z);q.o.rotation.y=q.r;const k=Math.min(1,q.age*4,q.life*2);q.o.scale.set(k,1,k)}
   for(const q of throws){q.o.position.set(q.x,q.y||state.level,q.z);q.o.rotation.set(state.T*11,state.T*3,0)}
-  for(const v of RIVALS){v.mesh.position.set(v.x,v.y,v.z);v.mesh.rotation.set(v.pitch,v.a+twirl(v),v.roll);v.tag.position.set(v.x,v.y+3.3,v.z);const d=Math.hypot(v.x-cam.position.x,v.z-cam.position.z);v.tag.visible=d>7&&d<70&&state.mode!=='menu';v.tag.scale.set(2.2+d*.07,.55+d*.0175,1)}
+  for(const v of RIVALS){v.mesh.position.set(v.x,v.y,v.z);v.mesh.rotation.set(v.pitch,v.a+twirl(v),v.roll);v.tag.position.set(v.x,v.y+3.3,v.z);sizeTag(v.tag,Math.hypot(v.x-cam.position.x,v.z-cam.position.z))}
+  drawGhost();
   for(const d of drums)d.o.position.set(d.x,state.level+waveY(d.x,d.z,state.T)+.12,d.z),d.o.rotation.set(Math.sin(state.T*1.3+d.X)*.15,0,Math.cos(state.T*1.1+d.Z)*.15);
   for(const q of lilies)q.o.visible=!(q.off>0),q.o.position.set(q.x,state.level+waveY(q.x,q.z,state.T)-.02,q.z);
   for(const q of fish){q.o.visible=q.off<=0;q.o.position.set(q.x,state.level+1.15+Math.sin(state.T*2.5+q.x)*.2,q.z);q.o.rotation.y=state.T*1.6+q.z}

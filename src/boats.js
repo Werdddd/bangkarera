@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import {RIVALS} from './config.js';
 import {clamp} from './utils.js';
+import {state} from './state.js';
 import {scene} from './scene.js';
 import {Mesher,plain} from './mesher.js';
 
 /* ---------- the bangka ---------- */
-function bangka(hull='#d8392b',trim='#ffd23f',shirt='#3e7cb1'){
+export function bangka(hull='#d8392b',trim='#ffd23f',shirt='#3e7cb1'){
   const m=new Mesher(),S=[];                         // bow points to -z
   for(let i=0;i<=10;i++){const t=i/10,z=-3.1+t*6,w=.72*Math.pow(Math.sin(Math.PI*clamp(.03+t*.86,0,1)),.55)+.03,l=.62+.75*Math.pow(Math.abs(t-.55)*1.9,2.6);S.push([z,w,l])}
   for(let i=0;i<10;i++){const[a,w,l]=S[i],[b,v,k]=S[i+1];
@@ -25,7 +26,9 @@ function bangka(hull='#d8392b',trim='#ffd23f',shirt='#3e7cb1'){
   return new THREE.Mesh(m.geo(),plain)}
 const newBoat=o=>{const m=bangka(o?.hull,o?.trim,o?.shirt);m.rotation.order='YXZ';scene.add(m);return m};
 export const boat=newBoat();
-for(const v of RIVALS){v.mesh=newBoat(v);const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d'),t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
-  const paint=()=>{g.clearRect(0,0,256,64);g.font='34px Bungee,Impact,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=11;g.strokeStyle='#0d3338';g.strokeText(v.name,128,34);g.fillStyle='#fff';g.fillText(v.name,128,34);t.needsUpdate=true};
+export function nameTag(name){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d'),t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+  const paint=()=>{g.clearRect(0,0,256,64);g.font='34px Bungee,Impact,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=11;g.strokeStyle='#0d3338';g.strokeText(name,128,34);g.fillStyle='#fff';g.fillText(name,128,34);t.needsUpdate=true};
   paint();document.fonts?.load('34px Bungee').then(paint).catch(()=>{});
-  v.tag=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false,fog:false}));v.tag.scale.set(3.6,.9,1);scene.add(v.tag)}
+  const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false,fog:false}));tag.scale.set(3.6,.9,1);return tag}
+export const sizeTag=(tag,d)=>{tag.visible=d>7&&d<70&&state.mode!=='menu';tag.scale.set(2.2+d*.07,.55+d*.0175,1)};   // d: distance to the camera
+for(const v of RIVALS){v.mesh=newBoat(v);v.tag=nameTag(v.name);scene.add(v.tag)}

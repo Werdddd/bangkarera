@@ -9,6 +9,7 @@ import './boats.js';
 import './floaters.js';
 import './powerups.js';
 import './particles.js';
+import './ghost.js';
 import './camera.js';
 import './input.js';
 
@@ -16,6 +17,7 @@ import {$} from './dom.js';
 import {renderer} from './renderer.js';
 import {TUNE,FUN,RIVALS} from './config.js';
 import {state,input} from './state.js';
+import {fmt} from './utils.js';
 import {hug} from './track.js';
 import {cam} from './scene.js';
 import {lilies} from './floaters.js';
@@ -31,6 +33,7 @@ import {callSurge} from './surge.js';
 import {step} from './step.js';
 import {draw} from './camera.js';
 import {hud} from './hud.js';
+import {ghostTime,ghostAt,gap} from './ghost.js';
 
 /* ---------- loop ---------- */
 let pr=Math.min(devicePixelRatio||1,1.75);
@@ -42,6 +45,7 @@ function frame(t){requestAnimationFrame(frame);if(held)return;const raw=(t-last)
   draw(dt);if(!$('hud').hidden)hud();
   if(raw<.2){slow=slow*.98+raw*.02;if(slow>.027&&pr>.9){pr=Math.max(.85,pr*.8);slow=.016;size()}}}   // drop resolution on slow phones
 document.addEventListener('visibilitychange',()=>{if(document.hidden)AC?.suspend();else if(AC&&state.mode!=='menu')AC.resume()});
+if(ghostTime())$('lead').textContent+=` Your ghost is waiting: ${fmt(ghostTime())}.`;
 $('start').disabled=false;$('start').textContent='Start race';
-window.bangka={TUNE,FUN,RIVALS,get s(){return{b:state.b,level:state.level,time:state.time,laps:state.laps,mode:state.mode,surge:state.surge,ride:state.ride,drift:state.drift,place:place(),slack:hug(state.b.x,state.b.z).slack}},input,hold(v){held=v},step,draw,hud,begin,pilot,callSurge,useItem,showItem,slicks,throws,lilies,boxes,put(x,z,a,l,p){state.b.x=x;state.b.z=z;state.b.a=a;state.level=l;state.b.lap=p;state.b.vx=state.b.vz=0;state.snap=true},info:renderer.info};
+window.bangka={TUNE,FUN,RIVALS,get s(){return{b:state.b,level:state.level,time:state.time,laps:state.laps,mode:state.mode,surge:state.surge,ride:state.ride,drift:state.drift,place:place(),slack:hug(state.b.x,state.b.z).slack}},input,hold(v){held=v},step,draw,hud,begin,pilot,callSurge,ghostAt,gap,ghostTime,useItem,showItem,slicks,throws,lilies,boxes,put(x,z,a,l,p){state.b.x=x;state.b.z=z;state.b.a=a;state.level=l;state.b.lap=p;state.b.vx=state.b.vz=0;state.snap=true},info:renderer.info};
 requestAnimationFrame(t=>{last=t;frame(t)});

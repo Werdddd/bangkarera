@@ -22,6 +22,7 @@
 - `mesher.js`: `Mesher` builds low-poly geometry. `town.js`: the whole town as one mesh, to keep draw calls low, and `solids`, obstacles with an `on()` test that depends on the water level.
 - `scene.js`, `signs.js`, `crowd.js`, `boats.js`, `floaters.js`, `powerups.js` (models), `particles.js`: the rest of what you see.
 - `physics.js`: `drive()`, physics for every boat. `pilot.js`: rival steering. `powers.js`: power-up effects. `surge.js`: the surge wave. `race.js`: reset, laps, finish.
+- `ghost.js`: records your race, replays the fastest one as a see-through boat, and works out the time gap.
 - `step.js`: one 1/60 s tick. `camera.js`: `draw()`, camera and rendering. `hud.js`, `messages.js`, `standings.js`, `input.js`, `sound.js`: interface and audio.
 
 ## Gotchas
@@ -31,6 +32,7 @@
 - A blocked shortcut must start flush with the street edge. A gap there traps boats.
 - Run `python3 tests/simulate.py` after changing physics, the track or rivals.
 - The best time is saved in localStorage as `bangka-best`. Keep the key.
+- The ghost is saved as `bangka-ghost`. Raise `V` in `ghost.js` when the track changes, or old ghosts drive through the new walls.
 
 ## Not verified
 
@@ -38,4 +40,4 @@ Frame rate on real phones. The game lowers its resolution when frames are slow, 
 
 ## Ideas not built yet
 
-Ghost races by link, more boats (batya, styrofoam raft), daily track and leaderboard, Rescue Run mode, roof jump ramps, currents, a closing floodgate.
+Sharing a ghost by link (the local ghost is built), more boats (batya, styrofoam raft), daily track and leaderboard, Rescue Run mode, roof jump ramps, currents, a closing floodgate.

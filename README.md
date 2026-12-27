@@ -35,6 +35,7 @@ The boat drives forward by itself.
 - **Surge wave:** a siren sounds near the end of each lap. Ride the front of the wave toward the finish line.
 - **Boost:** collect bangus, skim walls, pass close to obstacles, or hold a hard turn for a drift burst.
 - **Rivals:** Totoy drives clean, Bangga rams, Tsamba gambles on shortcuts.
+- **Ghost:** your fastest recorded race comes back as a see-through boat. The number above the clock shows how far ahead (−) or behind (+) you are, in seconds. It is saved in your browser.
 - **Power-ups** (from balikbayan boxes): tabo splashes a rival's view, bangus leaves a slippery trail, walis tingting sweeps debris and blocks a tabo.
 
 The streets are an invented layout, not a map of Navotas.

@@ -31,6 +31,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #top .pill{font-size:14px;line-height:1.15}
 #top b{display:block;font:400 21px/1.1 Bungee,Impact,sans-serif;font-variant-numeric:tabular-nums}
 #time{min-width:92px}
+#gap{white-space:nowrap;font-variant-numeric:tabular-nums}#gap.ahead{color:#7ff0b0}#gap.behind{color:#ffb3a6}
 #btns{right:12px;top:12px;display:flex;gap:8px;pointer-events:auto}
 #btns button{background:var(--ink);color:#fff;min-height:44px;border-radius:12px;width:44px;display:grid;place-items:center}#btns svg{width:22px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#snd.off .wv{display:none}#snd:not(.off) .x{display:none}
 #map{right:12px;top:66px;width:108px;height:112px}

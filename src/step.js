@@ -10,6 +10,7 @@ import {burst,pv} from './particles.js';
 import {tone} from './sound.js';
 import {say,pop,gain} from './messages.js';
 import {boards} from './race.js';
+import {record} from './ghost.js';
 import {powers} from './powers.js';
 import {pilot} from './pilot.js';
 import {moveSurge} from './surge.js';
@@ -33,6 +34,8 @@ export function step(dt){
   const useB=racing&&input.boost&&state.b.boost>.01&&!back&&state.b.spin<=0;if(useB)state.b.boost=Math.max(0,state.b.boost-TUNE.boostUse*dt);
   state.b.on=useB||(state.b.burst>0&&!back);
   const n=drive(state.b,state.b.spin>0?0:steer,hold?0:state.b.spin>0?.25:auto?ap.go:back?-.7:state.b.on?TUNE.boostThrust:1,dt);
+
+  if(state.mode==='race'&&racing)record();
 
   // rivals: same engine, small help when behind and a little less when ahead
   for(const v of RIVALS){const a=pilot(v),gap=auto?0:clamp((state.b.prog-v.prog)/45,-1,1);
