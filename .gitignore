@@ -4,3 +4,7 @@ __pycache__/
 *.log
 .env*
 dist/
+# full songs stay out of git, only the short clips in src/audio are used
+/*.mp3
+/*.wav
+/*.m4a

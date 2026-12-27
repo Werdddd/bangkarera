@@ -1,58 +1,44 @@
 import {state} from './state.js';
 import {AC,bus} from './sound.js';
+import {place} from './standings.js';
 
-/* ---------- music: five loops made in code, more of them play as the water rises ---------- */
-// Fiesta gongs over a budots beat, eight bars. Each loop is rendered once while the page loads,
-// so a race only plays five buffers and phones do not have to build notes while racing.
-const BPM=138,STEP=60/BPM/4,BARS=8,RATE=32000,LEN=Math.round(BARS*16*STEP*RATE);
-const ROOT=[45,41,48,43,45,41,48,43],CHORD=[[69,72,76],[65,69,72],[67,72,76],[67,71,74]];   // Am F C G
-const TUNE=[[0,76,3,74,6,72,8,69,11,72,14,74],[0,72,3,69,6,69,8,72,11,74,14,76],[0,79,3,76,6,74,8,72,11,74,14,76],[0,74,3,71,6,74,8,79,12,76,14,74],
-  [0,76,3,81,6,79,8,76,11,74,14,72],[0,69,3,72,6,77,8,76,11,72,14,69],[0,67,3,72,6,76,8,79,11,76,14,72],[0,71,2,74,4,79,8,83,10,79,12,74,14,71]];   // step, note, step, note
-const TIW=[[2,1],[4,1],[7,2],[10,0],[12,2]];                       // step, which chord note
-const hz=n=>440*2**((n-69)/12);
-
-const LOOPS=[
-  p=>{for(let s=0;s<128;s++){                                    // beat
-    if(s%4===0)p.osc(s,'sine',150,45,.28,.8);
-    if(s%4===2)p.noise(s,'highpass',7000,.09,.22);p.noise(s,'highpass',9000,.03,s%2?.05:.09)}},
-  p=>{for(let s=0;s<128;s++){const f=hz(ROOT[s>>4]);             // bass, bouncing between the kicks
-    if(s%4===2)p.osc(s,'sawtooth',f,f,.2,.42,700);if(s%4===3)p.osc(s,'sawtooth',f*2,f*2,.1,.22,900)}},
-  p=>TUNE.forEach((bar,b)=>{for(let i=0;i<bar.length;i+=2){const s=b*16+bar[i],f=hz(bar[i+1]);   // gongs, like a kulintang
-    p.osc(s,'triangle',f,f,.45,.34);p.osc(s,'sine',f*2.76,f*2.76,.12,.1);p.osc(s,'sine',f/2,f/2,.3,.12)}}),
-  p=>{for(let b=0;b<BARS;b++){for(const s of[4,12])p.noise(b*16+s,'bandpass',1500,.16,.8);       // claps and the tiw-tiw whistle
-    for(const[s,c]of TIW){const f=hz(CHORD[b%4][c]+12);p.osc(b*16+s,'sine',f*2.2,f,.13,.24)}}
-    for(let s=120;s<128;s++)p.noise(s,'bandpass',2200,.07,.2+(s-120)*.05)},
-  p=>{for(let s=0;s<128;s++){const c=CHORD[(s>>4)%4],f=hz(c[s%3]+(s%6>2?12:0));p.osc(s,'square',f,f,.09,.13,2600)}}];   // fast notes for the last lap
-
-async function render(play){
-  const C=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,LEN+RATE,RATE),nb=C.createBuffer(1,RATE,RATE),nd=nb.getChannelData(0);for(let i=0;i<RATE;i++)nd[i]=Math.random()*2-1;
-  const note=(src,s,d,v,type,cut)=>{const t=s*STEP,g=C.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0008,t+d);g.gain.linearRampToValueAtTime(0,t+d+.005);
-    let n=src;if(cut){const b=C.createBiquadFilter();b.type=type;b.frequency.value=cut;n=src.connect(b)}n.connect(g).connect(C.destination);return t};
-  play({osc(s,type,f,to,d,v,cut){const o=C.createOscillator();o.type=type;const t=note(o,s,d,v,'lowpass',cut);o.frequency.setValueAtTime(f,t);if(to!==f)o.frequency.exponentialRampToValueAtTime(to,t+Math.min(d,.09));o.start(t);o.stop(t+d+.01)},
-    noise(s,type,cut,d,v){const o=C.createBufferSource();o.buffer=nb;const t=note(o,s,d,v,type,cut);o.start(t,(s*.037)%.7);o.stop(t+d+.01)}});
-  const all=(await C.startRendering()).getChannelData(0),out=all.slice(0,LEN);
-  for(let i=LEN;i<all.length;i++)out[i-LEN]+=all[i];             // notes that ring past the end carry on at the start
-  return out}
-export let loops=null;                                           // filled in when ready; without it the game just has no music
-export const ready=(async()=>{const a=[];for(const l of LOOPS)a.push(await render(l));loops=a})().catch(()=>{});
-
-//           beat bass gongs party fast
-const MIX={1:[1,  1,   .9,   0,    0],
-           2:[1,  1,   .9,   1,    0],
-           3:[1,  1,   .9,   1,    1],
-        done:[0,  .6,  .9,   0,    0]};
-let playing=null,want='';
-function stop(){if(!playing)return;const t=AC.currentTime;playing.out.gain.setTargetAtTime(0,t,.08);playing.src.forEach(s=>s.stop(t+.6));playing=null;want=''}
-function start(){const out=AC.createGain();out.gain.value=VOL;out.connect(bus);const t=AC.currentTime+.03;
-  const g=[],src=loops.map(d=>{const b=AC.createBuffer(1,LEN,RATE);b.copyToChannel(d,0);const s=AC.createBufferSource(),v=AC.createGain();s.buffer=b;s.loop=true;v.gain.value=0;s.connect(v).connect(out);s.start(t);g.push(v.gain);return s});
-  playing={out,src,g}}
+/* ---------- music: two short clips from a Navotas song, plus claps and a whistle made in code ---------- */
+// Lap 1 plays the beat, lap 2 adds the claps, lap 3 brings in the chorus.
+// The song is exactly 150 BPM, so one bar is 1.6 s and one step is 0.1 s.
+const BAR=1.6,STEP=.1,RATE=32000,PAD=.25;
+const CLIPS={beat:{url:new URL('./audio/beat.m4a',import.meta.url),len:BAR*6},chorus:{url:new URL('./audio/chorus.m4a',import.meta.url),len:BAR*15}};
+// Each file has PAD seconds of the loop's end before it and of its start after it. That keeps the loop
+// seamless even though browsers disagree on how much silence AAC adds at the front.
+const LEAD=BAR-.4;                                               // the chorus clip starts one beat before a bar
 const VOL=.42;
+const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+
+async function load({url}){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);return new Offline(2,1,44100).decodeAudioData(await r.arrayBuffer())}
+async function claps(){                                          // eight bars: claps, a tiw-tiw whistle on A and E, a roll at the end
+  const L=Math.round(BAR*8*RATE),C=new Offline(1,L,RATE),nb=C.createBuffer(1,RATE,RATE),nd=nb.getChannelData(0);for(let i=0;i<RATE;i++)nd[i]=Math.random()*2-1;
+  const env=(t,d,v)=>{const g=C.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0008,t+d);g.gain.linearRampToValueAtTime(0,t+d+.004);g.connect(C.destination);return g};
+  const clap=(s,cut,d,v)=>{const t=s*STEP,o=C.createBufferSource(),b=C.createBiquadFilter();o.buffer=nb;b.type='bandpass';b.frequency.value=cut;o.connect(b).connect(env(t,d,v));o.start(t,(s*.037)%.7);o.stop(t+d+.01)};
+  const tiw=(s,f)=>{const t=s*STEP,o=C.createOscillator();o.frequency.setValueAtTime(f*2.2,t);o.frequency.exponentialRampToValueAtTime(f,t+.08);o.connect(env(t,.13,.2));o.start(t);o.stop(t+.14)};
+  for(let b=0;b<8;b++){clap(b*16+4,1500,.16,.7);clap(b*16+12,1500,.16,.7);if(b%2)for(const[s,f]of[[2,880],[4,880],[7,1318.5],[10,659.3],[12,1318.5]])tiw(b*16+s,f)}
+  for(let s=120;s<127;s++)clap(s,2200,.07,.15+(s-120)*.05);
+  return C.startRendering()}
+let bufs=null;                                                   // filled in when ready; without it the game just has no music
+export const ready=Promise.all([load(CLIPS.beat),claps(),load(CLIPS.chorus)]).then(([beat,party,chorus])=>{bufs={beat,party,chorus}}).catch(e=>console.warn('No music:',e));
+
+let playing=null,want='';
+function loop(name,at,vol){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=bufs[name];s.loop=true;const c=CLIPS[name],from=c?PAD:0;s.loopStart=from;s.loopEnd=c?from+c.len:s.buffer.duration;
+  g.gain.value=vol;s.connect(g).connect(playing.out);s.start(at,from);playing[name]=g.gain;playing.src.push(s)}
+function stop(){if(!playing)return;const t=AC.currentTime;playing.out.gain.setTargetAtTime(0,t,.08);playing.src.forEach(s=>s.stop(t+.6));playing=null;want=''}
+function start(){const out=AC.createGain();out.gain.value=VOL;out.connect(bus);playing={out,src:[],t0:AC.currentTime+.03};loop('beat',playing.t0,1);loop('party',playing.t0,0)}
 export function music(){                                         // once a frame: pick what should be heard, change only when it differs
-  if(!AC||!loops)return;
+  if(!AC||!bufs)return;
   if(state.mode==='count'||state.mode==='menu'){stop();return}   // quiet for the countdown, then in on "Go!"
-  const fresh=!playing;if(fresh)start();
-  const k=state.mode==='done'?'done':Math.min(state.b.lap,3),duck=state.mode==='race'&&!!state.surge&&state.surge.run<35,now=k+'|'+duck;
-  if(now===want)return;want=now;const t=AC.currentTime;
-  playing.g.forEach((g,i)=>g.setTargetAtTime(MIX[k][i],t,fresh?.005:.35));
+  if(!playing)start();
+  const done=state.mode==='done',won=done&&place()===1,lap=Math.min(state.b.lap,3),part=done?(won?'chorus':'end'):lap===3?'chorus':lap===2?'party':'beat';
+  const duck=!done&&!!state.surge&&state.surge.run<35,now=part+'|'+duck;
+  if(now===want)return;want=now;let t=AC.currentTime;
   playing.out.gain.setTargetAtTime(duck?VOL*.45:VOL,t,.2);       // step back so the siren is heard
-  playing.src.forEach(s=>s.playbackRate.setTargetAtTime(k===3?2**(1/12):1,t,.4))}   // last lap: one key higher and faster
+  if(part==='chorus'){if(!playing.chorus){                       // wait for the right beat, then swap the beat for the chorus
+      const at=playing.t0+LEAD,n=Math.max(0,Math.ceil((t+.05-at)/BAR));t=at+n*BAR;loop('chorus',t,1);playing.beat.setTargetAtTime(0,t,.03);playing.party.setTargetAtTime(0,t,.03)}
+    return}
+  playing.chorus?.setTargetAtTime(0,t,.3);playing.beat.setTargetAtTime(part==='end'?.6:1,t,.35);playing.party.setTargetAtTime(part==='party'?1:0,t,.2)}
