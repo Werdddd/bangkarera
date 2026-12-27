@@ -1,9 +1,21 @@
-"""Race the game with a computer driver. Usage: python3 tests/simulate.py [races]
-Set THREE_FILE to a local three.min.js to run offline."""
-import os, pathlib, sys
+"""Build the game, then race it with a computer driver. Usage: python3 tests/simulate.py [races]
+Run npm install first."""
+import functools, http.server, os, pathlib, subprocess, sys, threading
 from playwright.sync_api import sync_playwright
 
-page_url = (pathlib.Path(__file__).parent.parent / "index.html").resolve().as_uri()
+root = pathlib.Path(__file__).resolve().parent.parent
+subprocess.run(["npm", "run", "build", "--silent", "--", "--logLevel", "warn"], cwd=root, check=True)
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+# modules do not load from file://, so serve the build on a free port
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root / "dist")))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+page_url = f"http://127.0.0.1:{server.server_port}/"
 races = int(sys.argv[1]) if len(sys.argv) > 1 else 3
 errors, bad = [], 0
 
@@ -22,8 +34,6 @@ with sync_playwright() as p:
     browser = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
     page = browser.new_page(viewport={"width": 390, "height": 760})
     page.on("pageerror", lambda e: errors.append(str(e)))
-    if os.environ.get("THREE_FILE"):
-        page.route("**/three.min.js", lambda r: r.fulfill(path=os.environ["THREE_FILE"], content_type="text/javascript"))
     page.goto(page_url, wait_until="domcontentloaded")
     page.wait_for_function("window.bangka")
     page.evaluate("bangka.hold(true)")

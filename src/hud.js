@@ -1,0 +1,23 @@
+import {$} from './dom.js';
+import {POWER,FUN,RIVALS} from './config.js';
+import {clamp,fmt} from './utils.js';
+import {state} from './state.js';
+import {track,PATHS} from './track.js';
+import {boxes} from './powerups.js';
+import {ORD,place} from './standings.js';
+
+/* ---------- HUD ---------- */
+const mg=$('map').getContext('2d'),mx=x=>(x+14)*1.3+6,mz=z=>(z+104)*1.3+4,marks=[...document.querySelectorAll('#tide span')];
+export function hud(){
+  $('splash').style.opacity=clamp(state.b.blind*1.4,0,.86);$('splash').style.transform=`translateY(${(POWER.blind-state.b.blind)*3}%)`;
+  $('place').textContent=ORD[place()-1];$('boostbar').classList.toggle('hot',state.drift>FUN.driftMin||state.b.burst>0);
+  $('lap').textContent=Math.min(state.b.lap,3)+'/3';$('time').textContent=fmt(state.time);
+  $('fill').style.height=clamp(24+(state.level-1)*25,0,100)+'%';marks.forEach((m,i)=>m.classList.toggle('on',i===(state.level<1.8?0:state.level<3?1:2)));
+  $('boostbar').firstElementChild.style.width=state.b.boost*100+'%';
+  const g=mg;g.clearRect(0,0,216,224);g.lineCap=g.lineJoin='round';
+  const P=(p,w,c,cl)=>{g.beginPath();p.forEach((q,i)=>g[i?'lineTo':'moveTo'](mx(q[0]),mz(q[1])));cl&&g.closePath();g.lineWidth=w;g.strokeStyle=c;g.stroke()};
+  P(track,17,'#0d3338',1);P(track,10,'#fff8ea',1);
+  P(PATHS[1].pts.slice(4,-4),7,state.bA?'#35c486':'#d8392b');P(PATHS[2].pts.slice(4,-4),7,state.bB?'#35c486':'#d8392b');
+  g.fillStyle='#c0762f';for(const q of boxes)if(q.off<=0)g.fillRect(mx(q.x)-2.5,mz(q.z)-2.5,5,5);
+  for(const v of RIVALS){g.beginPath();g.arc(mx(v.x),mz(v.z),6.5,0,7);g.fillStyle=v.hull;g.fill();g.lineWidth=2.5;g.strokeStyle='#fff';g.stroke()}
+  g.beginPath();g.arc(mx(state.b.x),mz(state.b.z),10,0,7);g.fillStyle='#d8392b';g.fill();g.lineWidth=4;g.strokeStyle='#fff';g.stroke()}

@@ -6,11 +6,16 @@ A 3D browser racing game: painted bangkas racing through flooded streets in Navo
 
 ## Run it
 
+You need Node 20.19+ or 22.12+.
+
 ```bash
-python3 -m http.server 8000
+npm install
+npm run dev
 ```
 
-Open http://localhost:8000. There is no build step. Three.js and the fonts load from a CDN, so you need an internet connection.
+Open the address it prints. The fonts load from Google Fonts, so they need an internet connection.
+
+To publish, run `npm run build` and upload the `dist/` folder. It works from any path. `npm run preview` serves that build locally. Opening `index.html` directly from disk does not work.
 
 ## Controls
 
@@ -37,8 +42,9 @@ The streets are an invented layout, not a map of Navotas.
 ## Test
 
 ```bash
+npm install
 pip install playwright && playwright install chromium
 python3 tests/simulate.py
 ```
 
-Runs full races with a computer driver and fails on a page error or an unfinished race.
+Builds the game, runs full races with a computer driver and fails on a page error or an unfinished race.
