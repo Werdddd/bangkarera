@@ -6,7 +6,7 @@ const KEY='bangka-map';let id=new URLSearchParams(location.search).get('map');
 if(!id)try{id=localStorage.getItem(KEY)}catch(e){}
 export {MAPS};
 export const MAP=MAPS.find(m=>m.id===id)||MAPS[0],houses=HOUSES[MAP.id],streets=STREETS[MAP.id];
-export const slot=k=>MAP===MAPS[0]?k:k+'-'+MAP.id;               // each map keeps its own best time and ghost
+export const slot=(k,map=MAP,kind='race')=>k+(map===MAPS[0]?'':'-'+map.id)+(kind==='trial'?'-trial':'');   // each map and mode keeps its own best time and ghost
 export function pickMap(next){try{localStorage.setItem(KEY,next)}catch(e){}const u=new URL(location.href);if(u.searchParams.has('map')||!saved(next))u.searchParams.set('map',next);if(u.href===location.href)location.reload();else location.href=u.href}
 const saved=v=>{try{return localStorage.getItem(KEY)===v}catch(e){return false}};
 const xs=MAP.corners.map(c=>c[0]),zs=MAP.corners.map(c=>c[1]);

@@ -3,42 +3,123 @@
 <head>
 <meta charset="utf-8">
 <title>Bangkarera</title>
+<meta name="theme-color" content="#0b1638">
+<link rel="icon" type="image/png" href="/src/img/icon.png">
+<link rel="apple-touch-icon" href="/src/img/icon.png">
 <meta name="claude:search" content="A playable 3D boat racing game set in flooded streets in Navotas, Philippines. You steer a painted bangka through three laps against three computer rivals while the tide rises each lap, opening and closing shortcuts, and surge waves carry boats forward. Drifts and near misses earn boost, and floating boxes hold three power-ups. Low-poly houses, jeepneys, laundry lines and a warm evening sky. A browser racing game, arcade boat racer, flood racer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700&display=swap">
 <link rel="stylesheet" href="/src/style.css">
 </head>
-<body>
+<body data-screen="load">
 <canvas id="c" aria-label="3D race view"></canvas>
-<div id="menu">
-  <h1 id="ttl">Bangkarera</h1>
-  <div class="card">
-    <div id="res" hidden><div class="big" id="total" style="font-size:40px"></div><p id="best" style="margin:6px 0 0"></p><ol id="board"></ol><div id="laps"></div></div>
-    <p id="lead">Three laps, three rivals. The water rises every lap, so the fastest route keeps changing. Hear the siren? Catch the surge.</p>
-    <div id="maps" role="group" aria-label="Choose a barangay"></div>
-    <p id="mapnote"></p>
-    <button type="button" id="ride"><span>Boat and rider</span><b id="ridenow"></b></button>
-    <button class="go" id="start" disabled>Loading…</button>
-    <p id="keys"></p>
-    <p id="mapby">Streets and buildings: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p>
-  </div>
-</div>
+<section class="screen" id="s-load">
+  <img id="loadlogo" class="logo" src="/src/img/logo-1200.webp" srcset="/src/img/logo-640.webp 640w, /src/img/logo-1200.webp 1200w" sizes="(max-width:700px) 88vw, 600px" width="1200" height="784" alt="Bangkarera">
+  <p id="loadmsg" role="status">Filling the streets with water</p><div class="bar"><i></i></div>
+</section>
 
-<div id="garage" hidden>
-  <div class="card">
-    <h2>Boat</h2><div class="picks" id="hulls" role="group" aria-label="Choose a boat"></div>
-    <h2>Rider</h2><div class="picks" id="riders" role="group" aria-label="Choose a rider"></div>
-    <p id="ridenote" aria-live="polite"></p>
-    <button class="go" id="ridedone">Done</button>
+<section class="screen" id="s-title" hidden>
+  <h1><img class="logo" src="/src/img/logo-1200.webp" srcset="/src/img/logo-640.webp 640w, /src/img/logo-1200.webp 1200w" sizes="(max-width:700px) 88vw, 600px" width="1200" height="784" alt="Bangkarera"></h1>
+  <nav>
+    <button type="button" class="go" id="play" data-first>Play</button>
+    <button type="button" class="wide" id="again" hidden><b>Same again</b><span id="againwhat"></span></button>
+    <div class="pair"><button type="button" class="wide" data-open="controls">Controls</button><button type="button" class="wide" data-open="settings">Settings</button></div>
+  </nav>
+  <p class="credit">Streets and buildings: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p>
+</section>
+
+<section class="screen dim" id="s-mode" hidden>
+  <header><button type="button" class="back" data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><h2>Choose a mode</h2><ol class="steps" aria-label="Step 1 of 4"><li class=on></li><li></li><li></li><li></li></ol></header>
+  <div class="body"><div id="modes" role="group" aria-label="Mode"></div>
+    <div class="row" id="rivalrow"><span>Rivals</span><div class="seg" data-set="rivals" role="group" aria-label="Rivals"><button type="button" data-v="easy">Easy</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="hard">Hard</button></div></div></div>
+  <footer><button type="button" class="go" id="modenext" data-first>Next: map</button></footer>
+</section>
+
+<section class="screen dim" id="s-map" hidden>
+  <header><button type="button" class="back" data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><h2>Choose a barangay</h2><ol class="steps" aria-label="Step 2 of 4"><li class=on></li><li class=on></li><li></li><li></li></ol></header>
+  <div class="body"><div id="maps" role="group" aria-label="Barangay"></div></div>
+  <footer><p id="mapnote" aria-live="polite"></p><button type="button" class="go" id="mapnext" data-first>Next: rider</button></footer>
+</section>
+
+<section class="screen show" id="s-rider" hidden>
+  <header><button type="button" class="back" data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><h2>Choose your rider</h2><ol class="steps" aria-label="Step 3 of 4"><li class=on></li><li class=on></li><li class=on></li><li></li></ol></header>
+  <div class="card"><div class="who" aria-live="polite"><b id="ridername"></b><span id="ridernote"></span></div>
+    <div class="picks" id="riders" role="group" aria-label="Rider"></div>
+    <button type="button" class="go" id="ridernext" data-first>Next: boat</button></div>
+</section>
+
+<section class="screen show" id="s-boat" hidden>
+  <header><button type="button" class="back" data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><h2>Choose your boat</h2><ol class="steps" aria-label="Step 4 of 4"><li class=on></li><li class=on></li><li class=on></li><li class=on></li></ol></header>
+  <div class="card"><div class="who" aria-live="polite"><b id="hullname"></b><span id="hullnote"></span></div>
+    <div class="picks" id="hulls" role="group" aria-label="Boat"></div>
+    <button type="button" class="go" id="boatnext" data-first>Start</button></div>
+</section>
+
+<section class="screen dim" id="s-controls" hidden>
+  <header><button type="button" class="back" data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><h2>Controls</h2></header>
+  <div class="body text">
+    <p>Your boat always drives forward. You steer.</p>
+    <div class="cols">
+      <div class="panel keys"><h3>Keyboard</h3><dl>
+        <dt><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd></dt><dd>Steer</dd>
+        <dt><kbd>↓</kbd> or <kbd>S</kbd></dt><dd>Brake, then reverse</dd>
+        <dt><kbd>Space</kbd> or <kbd>Shift</kbd></dt><dd>Boost</dd>
+        <dt><kbd>E</kbd> or <kbd>Enter</kbd></dt><dd>Use power-up</dd>
+        <dt><kbd>P</kbd> or <kbd>Esc</kbd></dt><dd>Pause</dd>
+        <dt><kbd>R</kbd></dt><dd>Restart</dd></dl></div>
+      <div class="panel thumbs"><h3>Touch</h3>
+        <div class="phone" aria-hidden="true"><i class="pl">◀</i><i class="pb">Boost</i><i class="pr">▶</i><i class="pi">Power-up</i></div><dl>
+        <dt>Left and right arrows</dt><dd>Steer</dd>
+        <dt>Hold both arrows</dt><dd>Brake, then reverse</dd>
+        <dt>Boost</dt><dd>Hold to go faster</dd>
+        <dt>Power-up</dt><dd>Tap when it turns red</dd></dl></div>
+      <div class="panel"><h3>Fill your boost</h3><ul>
+        <li><b>Drift.</b> Hold a hard turn, then let go for a burst.</li>
+        <li><b>Go close.</b> Skim walls and squeeze past jeepneys.</li>
+        <li><b>Grab bangus.</b> Drive through the golden rings.</li>
+        <li><b>Ride the surge.</b> When the siren sounds, catch the wave.</li></ul></div>
+      <div class="panel"><h3>Power-ups</h3><p>Drive into a balikbayan box to get one.</p><ul class="icons" id="powerlist"></ul></div>
+      <div class="panel"><h3>The rising water</h3><ul>
+        <li><b>Lap 1.</b> The low bridge is open.</li>
+        <li><b>Lap 2.</b> The rooftop shortcut opens too.</li>
+        <li><b>Lap 3.</b> The bridge is blocked, but you can ride over the jeepneys.</li></ul></div>
+    </div>
   </div>
-</div>
+  <footer><button type="button" class="go" id="trycoach">Try it in Practice</button></footer>
+</section>
+
+<section class="screen dim" id="s-settings" hidden>
+  <header><button type="button" class="back" data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><h2>Settings</h2></header>
+  <div class="body text"><div class="panel rows">
+    <label class="row"><span>Music</span><input type="range" id="music" min="0" max="100" step="5"><output id="musicv" for="music"></output></label>
+    <label class="row"><span>Sound effects</span><input type="range" id="effects" min="0" max="100" step="5"><output id="effectsv" for="effects"></output></label>
+    <div class="row"><span>Rivals</span><div class="seg" data-set="rivals" role="group" aria-label="Rivals"><button type="button" data-v="easy">Easy</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="hard">Hard</button></div></div>
+    <div class="row"><span>Graphics<small>Low helps on slow phones</small></span><div class="seg" data-set="quality" role="group" aria-label="Graphics"><button type="button" data-v="auto">Auto</button><button type="button" data-v="high">High</button><button type="button" data-v="low">Low</button></div></div>
+    <div class="row"><span>Camera shake</span><div class="seg" data-set="shake" role="group" aria-label="Camera shake"><button type="button" data-v="true">On</button><button type="button" data-v="false">Off</button></div></div>
+    <div class="row"><span>Best times and ghosts<small>Erases them on all maps</small></span><button type="button" class="wide small" id="wipe">Erase</button></div>
+  </div></div>
+</section>
+
+<section class="screen dim centre" id="s-pause" hidden>
+  <div class="card"><h2>Paused</h2><p id="pausewhat"></p>
+    <button type="button" class="go" id="resume" data-first>Resume</button>
+    <div class="pair"><button type="button" class="wide" id="restart">Restart</button><button type="button" class="wide" data-open="controls">Controls</button></div>
+    <div class="pair"><button type="button" class="wide" data-open="settings">Settings</button><button type="button" class="wide" id="leave">Leave race</button></div></div>
+</section>
+
+<section class="screen centre" id="s-results" hidden>
+  <div class="card"><div class="big" id="total"></div><p id="best"></p><ol id="board"></ol><div id="laps"></div>
+    <button type="button" class="go" id="rematch" data-first>Race again</button>
+    <div class="pair"><button type="button" class="wide" id="change">Change setup</button><button type="button" class="wide" id="home">Home</button></div></div>
+</section>
 
 <div id="hud" hidden>
   <svg id="splash" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M6 33c-3-9 5-15 12-11s13-5 19 0 0 9-1 15-8 12-14 8-13-3-16-12z"/><path d="M62 41c2-8 11-7 17-3s15 1 14 9-9 8-14 11-13 2-16-4-3-7-1-13z"/><path d="M30 60c4-5 12-3 14 2s-2 10-8 9-10-6-6-11z"/><path d="M8 58q5-3 7 2t-4 6-7-3 4-5zM80 68q6-2 8 3t-5 6-7-4 4-5z"/><ellipse cx="52" cy="24" rx="5" ry="3"/><ellipse cx="86" cy="27" rx="4" ry="2.4"/><ellipse cx="55" cy="50" rx="2.6" ry="1.7"/><ellipse cx="22" cy="51" rx="2" ry="1.3"/><ellipse cx="66" cy="66" rx="2.4" ry="1.5"/><path d="M20 44q3 13 0 17q-3-4 0-17zM76 56q3 11 0 15q-3-4 0-15z"/><g fill="#d6d3a4" stroke="none" opacity=".6"><ellipse cx="14" cy="27" rx="4" ry="1.4"/><ellipse cx="70" cy="40" rx="4" ry="1.2"/><ellipse cx="35" cy="61.500" rx="2.500" ry=".8"/></g></svg>
   <div id="top"><div class="pill">Lap<b id="lap">1/3</b></div><div class="pill"><span id="gap">Time</span><b id="time">0:00.0</b></div></div>
-  <div id="btns"><button id="snd" aria-label="Turn sound off"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="x" d="m17 9.5 5 5m0-5-5 5"/></svg></button><button id="rst" aria-label="Restart race"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
+  <div id="btns"><button id="snd" aria-label="Turn sound off"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="x" d="m17 9.5 5 5m0-5-5 5"/></svg></button><button id="pau" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
   <canvas id="map" width="216" height="224"></canvas>
   <div id="tide" aria-label="Water level"><i><div id="fill"></div></i><span style="bottom:24%">Baywang</span><span style="bottom:54%">Lampas-tao</span><span style="bottom:84%">Bubong</span></div>
+  <div id="coach" hidden><p id="coachtext" aria-live="polite"></p><div><span id="coachdots"></span><button type="button" id="coachskip">Skip</button></div></div>
   <div id="msg" aria-live="polite"><div class="big"></div><p></p></div>
   <div id="place">4th</div><div id="pop"></div><div id="boostbar"><i></i></div>
   <button id="item" aria-label="Use power-up"></button>

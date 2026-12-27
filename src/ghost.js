@@ -3,7 +3,8 @@ import {TUNE} from './config.js';
 import {clamp,lerp,wrap} from './utils.js';
 import {state} from './state.js';
 import {LEN} from './track.js';
-import {slot} from './map.js';
+import {slot,MAP} from './map.js';
+import {SET,modeOf} from './settings.js';
 import {scene,cam} from './scene.js';
 import {waveY} from './waves.js';
 import {boat,nameTag,sizeTag} from './boats.js';
@@ -11,9 +12,8 @@ import {boat,nameTag,sizeTag} from './boats.js';
 /* ---------- ghost: your fastest recorded race, replayed as a see-through boat ---------- */
 // Saved as {v,time,d}. d holds x, z, angle and distance covered (all times 100), ten times a second.
 // Raise V when the track changes, so old ghosts do not drive through the new walls.
-const KEY=slot('bangka-ghost'),V=2,HZ=10,W=4;
-let ghost=null,rec=[],seek=0;
-try{ghost=ready(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const V=2,HZ=10,W=4;
+let ghost=null,rec=[],seek=0,key='';
 
 function ready(g){                                               // check a saved ghost and prepare the distances for gap()
   if(g?.v!==V||!(g.time>0)||!Array.isArray(g.d)||g.d.length<W*2||g.d.length%W||!g.d.every(Number.isFinite))return null;
@@ -21,13 +21,15 @@ function ready(g){                                               // check a save
   return{...g,far,n:far.length}}
 const sample=prog=>rec.push(...[state.b.x,state.b.z,state.b.a,prog].map(v=>Math.round(v*100)));
 export const ghostTime=()=>ghost?.time;
-export function resetGhost(){rec=[];seek=0}
+export function resetGhost(){                                    // each mode has its own ghost, and Practice has none
+  rec=[];seek=0;const k=modeOf(SET.kind).ghost?slot('bangka-ghost',MAP,SET.kind):'';
+  key=k;ghost=null;if(k)try{ghost=ready(JSON.parse(localStorage.getItem(k)))}catch(e){}}
 export function record(){if(state.time*HZ+1e-6>=rec.length/W)sample(state.b.prog)}
 export function saveGhost(){                                     // at the finish: true if this run is the new ghost
   sample(TUNE.laps*LEN);
   if(ghost&&state.time>=ghost.time)return false;
   const g={v:V,time:state.time,d:rec};ghost=ready(g);
-  try{localStorage.setItem(KEY,JSON.stringify(g))}catch(e){}     // storage full or blocked: it still works until reload
+  try{localStorage.setItem(key,JSON.stringify(g))}catch(e){}     // storage full or blocked: it still works until reload
   return true}
 
 const at=i=>Math.min(i/HZ,ghost.time);                           // the last sample is the finish, not a full step later

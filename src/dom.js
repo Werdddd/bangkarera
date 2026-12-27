@@ -1,2 +1,2 @@
 export const $=i=>document.getElementById(i);
-export const fail=m=>{$('lead').textContent=m;$('start').textContent='Cannot start'};
+export const fail=m=>{document.body.classList.add('failed');$('loadmsg').textContent=m};

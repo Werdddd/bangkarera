@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {RIVALS,POWER} from './config.js';
+import {POWER} from './config.js';
 import {clamp,lerp} from './utils.js';
-import {state} from './state.js';
+import {state,rivals} from './state.js';
 import {hug} from './track.js';
 import {scene} from './scene.js';
 import {plain} from './mesher.js';
@@ -14,9 +14,9 @@ import {place} from './standings.js';
 
 /* ---------- using power-ups and what they do ---------- */
 function deal(o){                                         // leaders get defence, chasers get attack
-  const first=o===state.b?place()===1:o.prog>state.b.prog&&RIVALS.every(v=>v===o||v.prog<o.prog),x=Math.random();
+  const first=o===state.b?place()===1:o.prog>state.b.prog&&rivals().every(v=>v===o||v.prog<o.prog),x=Math.random();
   return first?(x<.5?'bangus':x<.85?'walis':'tabo'):(x<.5?'tabo':x<.75?'bangus':'walis')}
-function aim(o){let best=null,d0=1e9;for(const q of[state.b,...RIVALS]){if(q===o||q.fin)continue;const d=q.prog-o.prog,far=Math.hypot(q.x-o.x,q.z-o.z);
+function aim(o){let best=null,d0=1e9;for(const q of[state.b,...rivals()]){if(q===o||q.fin)continue;const d=q.prog-o.prog,far=Math.hypot(q.x-o.x,q.z-o.z);
     const k=d>0&&far<POWER.aimAhead?far:d<=0&&far<POWER.aimBehind?far+200:1e9;if(k<d0){d0=k;best=q}}return best}
 export function useItem(o){const k=o.item;if(!k||state.mode!=='race'||o.spin>0)return false;
   const fx=-Math.sin(o.a),fz=-Math.cos(o.a),me=o===state.b;
@@ -28,8 +28,8 @@ export function useItem(o){const k=o.item;if(!k||state.mode!=='race'||o.spin>0)r
   if(k==='walis'){o.sweep=POWER.sweep;o.blind=0;if(me){pop('Walis!');tone(240,760,.3,'triangle',.25)}}
   o.item=null;if(me)showItem();return true}
 export function powers(dt){
-  const all=[state.b,...RIVALS],racing=state.mode==='race';
-  for(const q of boxes){if(q.off>0){q.off-=dt;continue}if(!racing)continue;
+  const all=[state.b,...rivals()],racing=state.mode==='race';
+  for(const q of boxes){if(q.off>0){q.off-=dt;continue}if(!racing||!state.boxes)continue;
     for(const o of all)if(!o.item&&!o.fin&&(q.x-o.x)**2+(q.z-o.z)**2<6.5){q.off=POWER.boxBack;o.item=deal(o);o.useT=1.2+Math.random()*2.5;burst(q.x,q.z,8);if(o===state.b){showItem();pop(LABEL[o.item]+'!');tone(600,1200,.2)}break}}
   for(const q of lilies)if(q.off>0)q.off-=dt;
   for(const o of all){

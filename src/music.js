@@ -1,9 +1,8 @@
 import {state} from './state.js';
-import {AC,bus} from './sound.js';
-import {place} from './standings.js';
+import {AC,band} from './sound.js';
 
 /* ---------- music: two short clips from a Navotas song, plus claps and a whistle made in code ---------- */
-// Lap 1 plays the beat, lap 2 adds the claps, lap 3 brings in the chorus.
+// The menus play the beat softly. Lap 1 plays the beat, lap 2 adds the claps, lap 3 brings in the chorus.
 // The song is exactly 150 BPM, so one bar is 1.6 s and one step is 0.1 s.
 const BAR=1.6,STEP=.1,RATE=32000,PAD=.25;
 const CLIPS={beat:{url:new URL('./audio/beat.m4a',import.meta.url),len:BAR*6},chorus:{url:new URL('./audio/chorus.m4a',import.meta.url),len:BAR*15}};
@@ -29,16 +28,16 @@ let playing=null,want='';
 function loop(name,at,vol){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=bufs[name];s.loop=true;const c=CLIPS[name],from=c?PAD:0;s.loopStart=from;s.loopEnd=c?from+c.len:s.buffer.duration;
   g.gain.value=vol;s.connect(g).connect(playing.out);s.start(at,from);playing[name]=g.gain;playing.src.push(s)}
 function stop(){if(!playing)return;const t=AC.currentTime;playing.out.gain.setTargetAtTime(0,t,.08);playing.src.forEach(s=>s.stop(t+.6));playing=null;want=''}
-function start(){const out=AC.createGain();out.gain.value=VOL;out.connect(bus);playing={out,src:[],t0:AC.currentTime+.03};loop('beat',playing.t0,1);loop('party',playing.t0,0)}
+function start(){const out=AC.createGain();out.gain.value=VOL;out.connect(band);playing={out,src:[],t0:AC.currentTime+.03};loop('beat',playing.t0,1);loop('party',playing.t0,0)}
 export function music(){                                         // once a frame: pick what should be heard, change only when it differs
   if(!AC||!bufs)return;
-  if(state.mode==='count'||state.mode==='menu'){stop();return}   // quiet for the countdown, then in on "Go!"
+  if(state.mode==='count'||state.mode==='intro'){stop();return}   // quiet for the countdown, then in on "Go!"
   if(!playing)start();
-  const done=state.mode==='done',won=done&&place()===1,lap=Math.min(state.b.lap,3),part=done?(won?'chorus':'end'):lap===3?'chorus':lap===2?'party':'beat';
-  const duck=!done&&!!state.surge&&state.surge.run<35,now=part+'|'+duck;
+  const done=state.mode==='done',menu=state.mode==='menu'||state.mode==='garage',won=done&&state.won,lap=Math.min(state.b.lap,3),part=menu?'menu':done?(won?'chorus':'end'):lap===3?'chorus':lap===2?'party':'beat';
+  const duck=state.paused||menu||(!done&&!!state.surge&&state.surge.run<35),now=part+'|'+duck;
   if(now===want)return;want=now;let t=AC.currentTime;
   playing.out.gain.setTargetAtTime(duck?VOL*.45:VOL,t,.2);       // step back so the siren is heard
   if(part==='chorus'){if(!playing.chorus){                       // wait for the right beat, then swap the beat for the chorus
       const at=playing.t0+LEAD,n=Math.max(0,Math.ceil((t+.05-at)/BAR));t=at+n*BAR;loop('chorus',t,1);playing.beat.setTargetAtTime(0,t,.03);playing.party.setTargetAtTime(0,t,.03)}
     return}
-  playing.chorus?.setTargetAtTime(0,t,.3);playing.beat.setTargetAtTime(part==='end'?.6:1,t,.35);playing.party.setTargetAtTime(part==='party'?1:0,t,.2)}
+  playing.chorus?.setTargetAtTime(0,t,.3);playing.beat.setTargetAtTime(part==='end'||part==='menu'?.6:1,t,.35);playing.party.setTargetAtTime(part==='party'?1:0,t,.2)}

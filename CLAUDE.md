@@ -12,19 +12,21 @@
 
 ## Where things are in `src/`
 
-`index.html` holds only the markup; styles are in `style.css`.
+`index.html` holds only the markup; styles are in `style.css`. Each screen is a `<section class="screen" id="s-NAME">`.
 
 - `main.js`: checks for WebGL (`renderer.js`), then loads `game.js`, which has the frame loop and `window.bangka`, the debug handle used by the test.
 - `config.js`: `TUNE` (boat physics, laps, water levels), `FUN` (drift, near miss, surge), `POWER` (power-ups), `RIVALS` (names, boat, rider, colors, pace, style).
 - `state.js`: `state`, everything that changes during a race and is shared (`state.b` is your boat, `state.level` the water), and `input`.
-- `maps.json`: every map: corners, shortcuts (`cuts`, in racing order), checkpoints, landmark, and where it is in the real world. `map.js`: which one is chosen, and helpers. `picker.js`: the menu buttons. Changing the map reloads the page.
+- `maps.json`: every map: corners, shortcuts (`cuts`, in racing order), checkpoints, landmark, and where it is in the real world. `map.js`: which one is chosen, and helpers. Changing the map reloads the page; the menus then continue at the rider step.
+- `screens.js`: `show(name)`, which screen is on. `menus.js`: every button outside the race. Order: load, title, mode, map, rider, boat, race. `settings.js`: `SET` (saved settings) and `MODES` (Race, Time Trial, Practice). `coach.js`: the lessons in Practice.
+- `src/img/`: the logo, and card pictures taken from the game by `tools/make_pictures.py`. Run it after changing a landmark, rider or boat.
 - `houses.js`: the real buildings and street names for each map, made by `tools/build_map.py` from OpenStreetMap. Do not edit by hand; run the tool after changing `maps.json`.
 - `landmarks.js`: City Hall, San Jose Church, M/S Noah and San Roque Church, modelled after photos.
 - `track.js`: `CORNERS`, `PATHS`, `ROUTES`: the track, the two shortcuts, and the routes rivals can follow.
 - `waves.js`: `WAVES`, `waveY()`, `surgeY()`: one wave formula used by both the JavaScript and the shaders. Change them together or boats stop matching the water.
 - `surface.js`: the noise picture used by walls, water and clouds. `mirror.js`: water reflections.
 - `mesher.js`: `Mesher` builds the geometry; `mat()` picks the surface that `townMat` weathers. `town.js`: the whole town as one mesh, to keep draw calls low, and `solids`, obstacles with an `on()` test that depends on the water level.
-- `hulls.js`: `HULLS`, the boats you can choose. `riders.js`: `RIDERS`, the people. Add an entry to either list and it shows up in the menu. `sculpt.js`: melts simple shapes into smooth bodies. `finish.js`: the surfaces (`M`) of boats and riders. `boats.js`: puts them together (`setRide()`, `PICK`). `garage.js`: the choosing screen.
+- `hulls.js`: `HULLS`, the boats you can choose. `riders.js`: `RIDERS`, the people. Add an entry to either list and it shows up in the menu. `sculpt.js`: melts simple shapes into smooth bodies. `finish.js`: the surfaces (`M`) of boats and riders. `boats.js`: puts them together (`setRide()`, `PICK`). `garage.js`: the camera on the choosing screens and the opening shot.
 - `scene.js`, `signs.js`, `crowd.js`, `floaters.js`, `powerups.js` (models), `particles.js`: the rest of what you see.
 - `physics.js`: `drive()`, physics for every boat. `pilot.js`: rival steering. `powers.js`: power-up effects. `surge.js`: the surge wave. `race.js`: reset, laps, finish.
 - `ghost.js`: records your race, replays the fastest one as a see-through boat, and works out the time gap.
@@ -35,7 +37,8 @@
 
 - Tracks are real Navotas streets, gently straightened to run along x and z. Street sides must stay parallel to the axes: collisions use upright boxes.
 - To add a map: add it to `maps.json`, run `tools/build_map.py`, then `tests/simulate.py`. The start straight must be x = 0, heading to -z.
-- The menu must show the OpenStreetMap credit. Its license requires it.
+- Rivals are always in `RIVALS`, but use `rivals()` from `state.js` for who is really racing: it is empty in Time Trial and Practice.
+- The title screen must show the OpenStreetMap credit. Its license requires it.
 - Town shadows are drawn once at load. Anything that moves does not cast one; boats get a dark patch in the water shader (`uB`).
 - Layer 1 is for things the water does not reflect.
 - The world modules build the scene as they load, and share one seeded random sequence (`rnd` in `utils.js`). The import order at the top of `game.js` decides how the town looks. Keep it.
@@ -48,8 +51,8 @@
 - A rival changes rider when you pick the same one. Rivals are built after the menu appears (`todo`).
 - The best time is saved in localStorage as `bangka-best`. Keep the key.
 - The clips in `src/audio/` come from a song the owner says they have permission to use. Never commit the full song. The clips are cut to exact 1.6 s bars with 0.25 s of padding on both sides; `music.js` depends on that.
-- Connect new sounds to `bus`, not `master`, so the limiter catches them.
-- The ghost is saved as `bangka-ghost`. Maps after the first add their id to both keys (`slot()` in `map.js`). Raise `V` in `ghost.js` when a track changes, or old ghosts drive through the new walls.
+- Connect new sounds to `bus` and music to `band`, not `master`, so the limiter and the volume settings work.
+- The ghost is saved as `bangka-ghost`. Maps after the first add their id to both keys, and Time Trial adds `-trial` (`slot()` in `map.js`). Raise `V` in `ghost.js` when a track changes, or old ghosts drive through the new walls.
 
 ## Not verified
 

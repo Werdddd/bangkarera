@@ -25,9 +25,16 @@ To publish, run `npm run build` and upload the `dist/` folder. It works from any
 | Brake / reverse | Down or S | Hold both steer buttons |
 | Boost | Space or Shift | Boost button |
 | Use power-up | E or Enter | Power-up button |
-| Restart | R | Restart button |
+| Pause | P or Esc | Pause button |
+| Restart | R | In the pause menu |
 
 The boat drives forward by itself.
+
+## Modes
+
+- **Race:** three laps against three rivals, with power-ups. Rivals can be easy, normal or hard.
+- **Time Trial:** three laps alone against the clock and your own ghost. It keeps its own best times.
+- **Practice:** no clock and no rivals. A coach shows each move.
 
 ## How it plays
 
@@ -41,7 +48,7 @@ The boat drives forward by itself.
 
 ## Boats and riders
 
-Choose both with "Boat and rider" in the menu. Drag to look around. All boats drive the same, so pick the one you like.
+Choose both before a race. Drag to look around. All boats drive the same, so pick the one you like.
 
 - **Boats:** Klasiko, Pangkarera, Pangisda, Rescue, Balsang Drum, Balsang Styro
 - **Riders:** Mang Nestor, Ate Liza, Jun-jun, Aling Nena, Kuya Rey, Lola Ising

@@ -1,7 +1,7 @@
 import {$} from './dom.js';
-import {FUN,TUNE,RIVALS} from './config.js';
+import {FUN,TUNE} from './config.js';
 import {clamp} from './utils.js';
-import {state,input} from './state.js';
+import {state,input,rivals} from './state.js';
 import {hug} from './track.js';
 import {uni} from './scene.js';
 import {waveY} from './waves.js';
@@ -9,9 +9,11 @@ import {drums,fish} from './floaters.js';
 import {burst,pv} from './particles.js';
 import {tone} from './sound.js';
 import {say,pop,gain} from './messages.js';
-import {boards} from './race.js';
+import {boards,countIn} from './race.js';
 import {record} from './ghost.js';
 import {powers} from './powers.js';
+import {INTRO} from './garage.js';
+import {SET,PACE} from './settings.js';
 import {pilot} from './pilot.js';
 import {moveSurge} from './surge.js';
 import {drive,bump} from './physics.js';
@@ -19,9 +21,10 @@ import {drive,bump} from './physics.js';
 /* ---------- one tick of the simulation ---------- */
 export function step(dt){
   state.T+=dt;uni.uT.value=state.T;
+  if(state.mode==='intro'&&(state.intro+=dt)>=INTRO)countIn();
   if(state.mode==='count'){const c=Math.ceil(state.count);state.count-=dt;const n=Math.ceil(state.count);
     if(n!==c){if(n>0){say(String(n),'',1);tone(330,330,.18)}else{state.mode='race';say('Go!','',.8);tone(660,660,.4)}}}
-  const racing=state.mode==='race',auto=state.mode==='menu'||state.mode==='done',hold=state.mode==='count'||state.mode==='garage';
+  const racing=state.mode==='race',auto=state.mode==='menu'||state.mode==='done',hold=['count','garage','intro'].includes(state.mode);
   if(racing||state.mode==='done')state.time+=dt;
   moveSurge(dt);
 
@@ -38,10 +41,11 @@ export function step(dt){
   if(state.mode==='race'&&racing)record();
 
   // rivals: same engine, small help when behind and a little less when ahead
-  for(const v of RIVALS){const a=pilot(v),gap=auto?0:clamp((state.b.prog-v.prog)/45,-1,1);
+  const them=rivals(),P=PACE[auto?'normal':SET.rivals];
+  for(const v of them){const a=pilot(v),gap=auto?0:clamp((state.b.prog-v.prog)/45,-1,1);
     if(v.blind>0){a.steer=clamp(a.steer+Math.sin(state.T*5+v.lane)*.55,-1,1);a.go*=.62}if(v.spin>0){a.steer=0;a.go=.25}
-    drive(v,hold?0:a.steer*1.3,hold?0:a.go*(v.pace+gap*v.help*(gap<0?.8:1)),dt)}
-  for(let i=0;i<3;i++){bump(state.b,RIVALS[i]);for(let j=i+1;j<3;j++)bump(RIVALS[i],RIVALS[j])}
+    drive(v,hold?0:a.steer*1.3,hold?0:a.go*P.speed*(v.pace+gap*v.help*(gap<0?.8*P.wait:P.chase)),dt)}
+  for(let i=0;i<them.length;i++){bump(state.b,them[i]);for(let j=i+1;j<them.length;j++)bump(them[i],them[j])}
 
   powers(dt);
   for(const d of drums){d.x+=d.vx*dt;d.z+=d.vz*dt;d.vx*=1-1.4*dt;d.vz*=1-1.4*dt;

@@ -1,13 +1,15 @@
 import {state} from './state.js';
 import {clamp} from './utils.js';
+import {SET} from './settings.js';
 
 /* ---------- sound: everything is made in code, no audio files ---------- */
-// music and effects -> bus -> limiter -> master (the sound button) -> speakers
-export let AC=null,master,bus;
+// effects -> bus, music -> band, then both -> limiter -> master (the sound button) -> speakers
+export let AC=null,master,bus,band;
 let eng,putt,engG,windG,windF,crowdG,nb,cheers=0,boosting=false,lastSplash=0;
-export function audio(){if(AC){AC.resume();return}
-  try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=state.muted?0:.5;master.connect(AC.destination);
-    const lim=AC.createDynamicsCompressor();lim.threshold.value=-10;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.15;bus=AC.createGain();bus.connect(lim).connect(master);
+export function volumes(){if(!AC)return;master.gain.value=state.muted?0:.5;bus.gain.value=SET.effects;band.gain.value=SET.music}   // from the settings page
+export function audio(){if(AC){if(AC.state!=='running')AC.resume();return}
+  try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.connect(AC.destination);
+    const lim=AC.createDynamicsCompressor();lim.threshold.value=-10;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.15;bus=AC.createGain();band=AC.createGain();lim.connect(master);bus.connect(lim);band.connect(lim);volumes();
     const gain=(v,to)=>{const g=AC.createGain();g.gain.value=v;g.connect(to);return g},filter=(type,f,q,to)=>{const b=AC.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;b.connect(to);return b};
     nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
     const ns=AC.createBufferSource();ns.buffer=nb;ns.loop=true;
@@ -36,8 +38,8 @@ export function siren(){if(!AC)return;const o=AC.createOscillator(),g=AC.createG
   g.gain.setValueAtTime(.2,t);g.gain.setValueAtTime(.2,t+2.3);g.gain.linearRampToValueAtTime(0,t+2.7);o.connect(g).connect(bus);o.start();o.stop(t+2.8)}
 
 export function hum(dt,sp,rush,fans){                            // once a frame. fans: how close the crowd is, 0 to 1
-  if(!AC)return;const t=AC.currentTime,on=state.mode==='race'||state.mode==='count',b=state.b,f=52+Math.abs(b.nf||0)*2.6+(b.on?26:0);
+  if(!AC)return;const t=AC.currentTime,on=!state.paused&&['race','count','intro'].includes(state.mode),b=state.b,f=52+Math.abs(b.nf||0)*2.6+(b.on?26:0);
   engG.gain.setTargetAtTime(on?.13:0,t,.1);eng.frequency.setTargetAtTime(f,t,.06);putt.frequency.setTargetAtTime(f/5,t,.06);
   windG.gain.setTargetAtTime(on?.02+rush*rush*.32:0,t,.12);windF.frequency.setTargetAtTime(450+sp*32,t,.12);
-  cheers=Math.max(0,cheers-dt/2.5);crowdG.gain.setTargetAtTime(state.mode==='menu'?0:(on?fans*.22:0)+cheers*.6,t,.15);
+  cheers=Math.max(0,cheers-dt/2.5);crowdG.gain.setTargetAtTime(state.paused||state.mode==='menu'||state.mode==='garage'?0:(on?fans*.22:0)+cheers*.6,t,.15);
   if(b.on&&!boosting&&state.mode==='race')hiss(400,2600,.5,.3,.12);boosting=b.on}
