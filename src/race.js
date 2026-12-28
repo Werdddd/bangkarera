@@ -37,7 +37,7 @@ export function crossed(){
   state.laps.push(state.time-state.laps.reduce((a,c)=>a+c,0));state.b.lap++;
   if(state.b.lap>TUNE.laps){finish();return}
   tone(440,880,.5);cheer(.7);
-  say('Tumataas ang tubig!',state.b.lap===2?'Rooftop shortcut opens this lap':STATION?(byItself()?'Bridge is blocked until the pumps start':'Bridge is blocked. The green ring starts the pumps!'):'Bridge is blocked. Ride over the jeepneys!',3.4)}
+  say('Tumataas ang tubig!',state.b.lap===2?'Rooftop shortcut opens this lap':STATION?state.pump>0?'Pumps are on: rooftops are open'+(byItself()?'':'. Take the ring to keep them on'):(byItself()?'Bridge is blocked until the pumps start':'Bridge is blocked. The green ring starts the pumps!'):'Bridge is blocked. Ride over the jeepneys!',3.4)}
 function finish(){const pl=place(),kind=SET.kind,key=slot('bangka-best',MAP,kind);state.b.fin=state.time;state.mode='done';state.b.lap=3;
   let best=null;try{best=+localStorage.getItem(key)||null}catch(e){}
   const rec=!best||state.time<best;if(rec)try{localStorage.setItem(key,state.time)}catch(e){}

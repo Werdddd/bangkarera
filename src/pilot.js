@@ -23,7 +23,7 @@ export function pilot(o){                                        // steers a riv
     if(d<11&&d>1&&(dx*-Math.sin(o.a)+dz*-Math.cos(o.a))/d>-.2){tx=dx+state.b.vx*.2;tz=dz+state.b.vz*.2;go=1.18}}
   return{steer:clamp(wrap(Math.atan2(-tx,-tz)-o.a)*2.6,-1,1),go}}
 export function choose(o){                                       // pick the long way or a shortcut
-  o.route=0;if(o.gate===1)o.eager=o.style==='gamble'&&Math.random()<.45;   // on some laps Tsamba goes for the pumps
+  o.route=0;if(o.gate===1)o.eager=o.style==='gamble'&&Math.random()<.35;   // on some laps Tsamba goes for the pumps
   const k=o.gate===1?1:o.gate===2?2:0;if(!k)return;
   const open=isOpen(CUTS[k-1],forecast());
   if(open?Math.random()<(o.cut||0)||state.b.prog-o.prog>18:o.style==='gamble'&&Math.random()<.25)o.route=k}

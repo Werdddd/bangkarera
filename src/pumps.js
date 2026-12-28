@@ -8,7 +8,7 @@ import {scene,uni} from './scene.js';
 import {JEEPS} from './town.js';
 import {puff,burst} from './particles.js';
 import {tone} from './sound.js';
-import {say,pop} from './messages.js';
+import {say,pop,gain} from './messages.js';
 import {choose} from './pilot.js';
 import {SET} from './settings.js';
 import {duel} from './ghost.js';
@@ -28,7 +28,7 @@ export const ready=()=>!!STATION&&state.mode==='race'&&state.b.lap>1&&state.b.la
 const high=()=>TUNE.level[Math.min(state.b.lap,3)-1];
 export const target=()=>high()-(state.pump>0?PUMP.drop:0);
 // what the water will be when a boat reaches the next shortcut
-export const forecast=()=>state.pump>PUMP.time*.4?target():Math.max(state.level,high());
+export const forecast=()=>state.pump>6?target():Math.max(state.level,high());
 // Falling water waits while a boat is over the low roofs or a jeepney, so nobody ends up inside one
 export function lowest(){let y=0;for(const o of[state.b,...rivals()]){
   if(inside(ROOFS,o.x,o.z))y=Math.max(y,ROOFS_OPEN+.02);
@@ -36,14 +36,14 @@ export function lowest(){let y=0;for(const o of[state.b,...rivals()]){
   return Math.min(y,state.level)}
 
 function start(o){
-  state.pump=PUMP.time;state.pumped=state.b.lap;state.streamed=0;tone(55,150,1.4,'sawtooth',.16);tone(880,880,.12,'square',.1);tone(1175,1175,.3,'square',.1,.14);
-  say('Bombastik, on!',(o===state.b||byItself()?'Water':o.name+' started it. Water')+' going down: '+(state.b.lap===2?'rooftops will close':'low bridge will open'),3);
+  const more=state.pump>0;state.pump=PUMP.time;o.burst=1.2;if(o===state.b)gain(.5);state.pumped=state.b.lap;state.streamed=0;tone(55,150,1.4,'sawtooth',.16);tone(880,880,.12,'square',.1);tone(1175,1175,.3,'square',.1,.14);
+  say(more?'Bombastik, tuloy!':'Bombastik, on!',more?(o===state.b||byItself()?'The':o.name+' kept the')+' pumps '+(o===state.b||byItself()?'keep running':'running')+': low bridge stays open':(o===state.b||byItself()?'Water':o.name+' started it. Water')+' going down: '+(state.b.lap===2?'rooftops will close':'low bridge will open'),3);
   for(const v of rivals()){const p=STATION.place(v.x,v.z);if((v.gate===1||v.gate===2)&&p.l>-45&&p.l<20&&Math.abs(p.o)<8)choose(v)}}   // rivals close by think again about their route
 export function movePumps(dt){                                    // before the boats move
   if(!STATION)return;if(state.b.lap<2)state.pumped=0;
-  if(ready()&&state.pump<=0){const[x,z]=STATION.ring;
+  if(ready()){const[x,z]=STATION.ring;
     if(byItself()){const p=STATION.place(state.b.x,state.b.z);if(Math.abs(p.l+PUMP.before)<3&&Math.abs(p.o)<TUNE.halfWidth)start(state.b)}
-    else for(const o of[state.b,...rivals()])if((o.x-x)**2+(o.z-z)**2<PUMP.ring**2){burst(x,z,16);start(o);break}}
+    else for(const o of[state.b,...rivals()])if((o===state.b||o.eager)&&(o.x-x)**2+(o.z-z)**2<(PUMP.ring+(o===state.b?.6:0))**2){burst(x,z,16);start(o);break}}
   const was=state.pump;state.pump=Math.max(0,was-dt);if(was>0&&!state.pump&&state.mode==='race')pop('Tumataas ulit!');
   state.flow+=clamp((state.pump>0?1:0)-state.flow,-dt*.8,dt*1.2);if(state.flow<=0)return;
   const{n,side}=STATION,sx=-n.tz*side,sz=n.tx*side;                // s: towards the station
@@ -79,7 +79,7 @@ if(STATION){
   lamp=new THREE.Mesh(new THREE.SphereGeometry(.24,12,8),new THREE.MeshBasicMaterial());const r=STATION.turn;lamp.position.set(STATION.mid[0]-1.1*Math.cos(r)-.9*Math.sin(r),8.55,STATION.mid[1]+1.1*Math.sin(r)-.9*Math.cos(r));scene.add(lamp)}
 export function drawPumps(){                                      // once a frame
   if(!STATION)return;fall.visible=state.flow>.02;fall.material.uniforms.k.value=state.flow;
-  ring.visible=ready()&&state.pump<=0&&!byItself();const[x,z]=STATION.ring;ring.position.set(x,state.level+1.25,z);ring.children[0].scale.setScalar(1+.05*Math.sin(state.T*6));
+  ring.visible=ready()&&!byItself();const[x,z]=STATION.ring;ring.position.set(x,state.level+1.25,z);ring.children[0].scale.setScalar(1+.05*Math.sin(state.T*6));
   lamp.material.color.set(state.pump>0?(state.T*3%1<.5?'#ffc928':'#7a4a10'):ready()?'#3dff9a':'#5a2020')}
 // how loud the pumps are for you, 0 to 1
 export const pumpNoise=()=>STATION?state.flow*clamp(1-Math.hypot(state.b.x-STATION.n.x,state.b.z-STATION.n.z)/60,0,1)**2:0;

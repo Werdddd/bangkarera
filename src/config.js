@@ -7,8 +7,8 @@ export const RIVALS=[ // pace: 1 = same engine as yours. help: how strongly each
   {name:'Totoy',boat:'karera',rider:'bobet',hull:'#2f7fa8',trim:'#fff8ea',shirt:'#1c55c0',style:'clean',pace:1.04,help:.34,lane:-1.6,mass:1,cut:.35},
   {name:'Bangga',boat:'pangisda',rider:'kerwin',hull:'#2b3a3d',trim:'#e0523f',shirt:'#e0523f',style:'ram',pace:1.03,help:.36,lane:1.8,mass:1.7,cut:.35},
   {name:'Tsamba',boat:'klasiko',rider:'liza',hull:'#2f8f5b',trim:'#ffd23f',shirt:'#f29ab2',style:'gamble',pace:1.03,help:.32,lane:0,mass:1,cut:1}];
-// the pumping station. drop: how far the water falls, in metres. time: seconds it runs. before: the ring stands this far ahead of the outlet, lane: and this far to the other side
-export const PUMP={drop:1.2,time:10,before:13,lane:4.1,ring:2,reach:24,push:15,shove:28};
+// the pumping station. drop: how far the water falls, in metres. time: seconds it runs, a little more than one lap, so it still helps when you come round again. before: the ring stands this far ahead of the outlet, lane: and this far to the other side
+export const PUMP={drop:1.2,time:45,before:13,lane:3,ring:2.8,reach:24,push:15,shove:28};
 export const FUN={driftMin:.5,driftBurst:.75,nearMiss:.2,skim:.09,surgeSpeed:31,surgePush:15,surgeHeight:1.7};
 
 // seconds, metres and strength of the power-ups. reel: how long the box takes to choose. loud: reach of the videoke
