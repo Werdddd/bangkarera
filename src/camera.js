@@ -19,6 +19,7 @@ import {hum} from './sound.js';
 import {music} from './music.js';
 import {mirror} from './mirror.js';
 import {drawPumps,pumpNoise} from './pumps.js';
+import {drawArrows} from './arrows.js';
 
 /* ---------- camera and drawing ---------- */
 let camA=0,pull=0;const brooms=[0,1,2,3].map(()=>{const m=new THREE.Mesh(broomGeo,plain);m.scale.setScalar(2);m.rotation.order='YXZ';m.visible=false;scene.add(m);return m});
@@ -43,7 +44,7 @@ export function draw(dt){
   // a brownout darkens your whole view
   const dark=state.b.dim>0?.3:RIVALS.some(v=>v.dim>POWER.dim-.5)?.6:1;renderer.toneMappingExposure=lerp(renderer.toneMappingExposure,1.05*dark*(state.b.dim>0&&Math.sin(state.T*37)>.93?1.7:1),Math.min(1,9*dt));
   const away=state.solo||state.mode==='garage';for(const v of RIVALS){v.mesh.visible=!away;if(away)v.tag.visible=false}
-  drawGhost();drawPumps();
+  drawGhost();drawPumps();drawArrows();
   for(const d of drums)d.o.visible=state.mode!=='garage',d.o.position.set(d.x,state.level+waveY(d.x,d.z,state.T)+.12,d.z),d.o.rotation.set(Math.sin(state.T*1.3+d.X)*.15,0,Math.cos(state.T*1.1+d.Z)*.15);
   for(const q of lilies)q.o.visible=!(q.off>0),q.o.position.set(q.x,state.level+waveY(q.x,q.z,state.T)-.02,q.z);
   for(const q of fish){q.o.visible=q.off<=0;q.o.position.set(q.x,state.level+1.15+Math.sin(state.T*2.5+q.x)*.2,q.z);q.o.rotation.y=state.T*1.6+q.z}
