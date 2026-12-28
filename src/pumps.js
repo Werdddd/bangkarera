@@ -38,7 +38,7 @@ export function lowest(){let y=0;for(const o of[state.b,...rivals()]){
 
 function start(o){
   const more=state.pump>0;state.pump=PUMP.time;o.burst=1.2;if(o===state.b)gain(.5);state.pumped=state.b.lap;state.streamed=0;tone(55,150,1.4,'sawtooth',.16);tone(880,880,.12,'square',.1);tone(1175,1175,.3,'square',.1,.14);
-  say(more?'Bombastik, tuloy!':'Bombastik, on!',more?(o===state.b||byItself()?'The':o.name+' kept the')+' pumps '+(o===state.b||byItself()?'keep running':'running')+(STATION.ahead?': low bridge stays open':': ride the stream!'):(o===state.b||byItself()?'Water':o.name+' started it. Water')+' going down: '+(state.b.lap===2?'rooftops will close':STATION.ahead?'low bridge will open':'watch out for jeepneys'),3);
+  say(more?'Bombastik, tuloy!':'Bombastik, on!',more?(o===state.b||byItself()?'Pumps keep running':o.name+' kept it running')+(STATION.ahead?': bridge stays open':': ride the stream!'):(o===state.b||byItself()?'Water going down':o.name+' started it')+': '+(state.b.lap===2?'rooftops will close':STATION.ahead?'low bridge will open':'watch out for jeepneys'),3);
   for(const v of rivals()){const p=STATION.place(v.x,v.z);if((v.gate===1||v.gate===2)&&p.l>-45&&p.l<20&&Math.abs(p.o)<8)choose(v)}}   // rivals close by think again about their route
 export function movePumps(dt){                                    // before the boats move
   if(!STATION)return;if(state.b.lap<2)state.pumped=0;
