@@ -46,7 +46,7 @@ export function draw(dt){
   for(const d of drums)d.o.visible=state.mode!=='garage',d.o.position.set(d.x,state.level+waveY(d.x,d.z,state.T)+.12,d.z),d.o.rotation.set(Math.sin(state.T*1.3+d.X)*.15,0,Math.cos(state.T*1.1+d.Z)*.15);
   for(const q of lilies)q.o.visible=!(q.off>0),q.o.position.set(q.x,state.level+waveY(q.x,q.z,state.T)-.02,q.z);
   for(const q of fish){q.o.visible=q.off<=0;q.o.position.set(q.x,state.level+1.15+Math.sin(state.T*2.5+q.x)*.2,q.z);q.o.rotation.y=state.T*1.6+q.z}
-  let fans=0;for(const p of crowd){const far=Math.hypot(p.position.x-state.b.x,p.position.z-state.b.z),near=far<40;fans=Math.max(fans,1-far/40);p.position.y=p.userData.y+(near?Math.abs(Math.sin(state.T*p.userData.f+p.userData.o))*.45:0)}
+  let fans=0;for(const p of crowd){const far=Math.hypot(p.position.x-state.b.x,p.position.z-state.b.z),near=far<40;fans=Math.max(fans,1-far/40);p.position.y=p.userData.y+(near?Math.abs(Math.sin(state.T*p.userData.f+p.userData.o))*.22:0)}
   for(let i=0;i<NP;i++){const p=pv[i],k=Math.max(0,p.life/p.max);pp[i*3]=p.x;pp[i*3+1]=k?p.y:-50;pp[i*3+2]=p.z;pa[i*3]=p.s*(p.flat?1+(1-k)*1.8:1);pa[i*3+1]=k*(p.flat?.5:.85);pa[i*3+2]=p.tint||0}
   pGeo.attributes.position.needsUpdate=pGeo.attributes.k.needsUpdate=true;
   const tall=cam.aspect<.8,sp=Math.hypot(state.b.vx,state.b.vz),rush=clamp((sp-17)/16,0,1);

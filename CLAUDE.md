@@ -25,7 +25,7 @@
 - `track.js`: `CORNERS`, `PATHS`, `ROUTES`: the track, the two shortcuts, and the routes rivals can follow.
 - `waves.js`: `WAVES`, `waveY()`, `surgeY()`: one wave formula used by both the JavaScript and the shaders. Change them together or boats stop matching the water.
 - `surface.js`: the noise picture used by walls, water and clouds. `mirror.js`: water reflections.
-- `mesher.js`: `Mesher` builds the geometry; `mat()` picks the surface that `townMat` weathers. `town.js`: the whole town as one mesh, to keep draw calls low, and `solids`, obstacles with an `on()` test that depends on the water level.
+- `mesher.js`: `Mesher` builds the geometry; `mat()` picks the surface that `townMat` weathers. `house.js`: `house()`, one lot of Navotas houses (painted, bare block, modern, a few timber or sheet) with its own random numbers. It returns where people can stand and where shop signs fit. `town.js`: the whole town as one mesh, to keep draw calls low, and `solids`, obstacles with an `on()` test that depends on the water level.
 - `hulls.js`: `HULLS`, the boats you can choose. `riders.js`: `RIDERS`, the people; `face` sets each person's features. `hair.js`: `HAIR`, the hair styles, made of separate locks, and the beards. Add an entry to either list and it shows up in the menu. `sculpt.js`: melts simple shapes into smooth bodies. `finish.js`: the surfaces (`M`) of boats and riders. `boats.js`: puts them together (`setRide()`, `PICK`). `garage.js`: the camera on the choosing screens and the opening shot.
 - `scene.js`, `signs.js`, `crowd.js`, `floaters.js`, `powerups.js` (models), `particles.js`: the rest of what you see.
 - `physics.js`: `drive()`, physics for every boat. `pilot.js`: rival steering. `powers.js`: power-up effects, and `ODDS`, the chances by race position. `reel.js`: the spinning picker at the top. `surge.js`: the surge wave. `race.js`: reset, laps, finish.
@@ -36,6 +36,7 @@
 
 ## Gotchas
 
+- The owner wants a mix of houses: mostly painted concrete, some modern, few in wood. People only stand on spots that `house()` returns; `tests/simulate.py` checks there is a roof under each one.
 - Tracks are real Navotas streets, gently straightened to run along x and z. Street sides must stay parallel to the axes: collisions use upright boxes.
 - To add a map: add it to `maps.json`, run `tools/build_map.py`, then `tests/simulate.py`. The start straight must be x = 0, heading to -z.
 - Rivals are always in `RIVALS`, but use `rivals()` from `state.js` for who is really racing: it is empty in Time Trial and Practice.

@@ -7,6 +7,7 @@ import {MAP,CUTS,BRIDGE,ROOFS,BOX,houses,inside} from './map.js';
 import {scene} from './scene.js';
 import {LANDMARKS} from './landmarks.js';
 import {Mesher,townMat} from './mesher.js';
+import {house} from './house.js';
 
 /* ---------- the town: houses, wires, laundry, and the solids that block boats ---------- */
 export const town=new Mesher(),rects=[],fans=[],signSpots=[];
@@ -16,47 +17,15 @@ const allPts=PATHS.flatMap(p=>p.pts.map(q=>[q[0],q[1],p.hw]));
 function free(x0,z0,x1,z1){
   for(const[x,z,h]of allPts){const dx=Math.max(x0-x,0,x-x1),dz=Math.max(z0-z,0,z-z1);if(dx*dx+dz*dz<h*h)return false}
   return !rects.some(r=>x0<r[2]-.05&&x1>r[0]+.05&&z0<r[3]-.05&&z1>r[1]+.05)}
-// local frame: front of house on z=0 facing +z, depth towards -z
-function house(m,w,d,h,front){
-  const bare=rnd()<.3?4:0,col=bare?'#a7a297':pick(WALL),alt=pick(WALL),roof=pick(ROOF),fl=3.1;
-  m.mat(rnd()<.4?4:bare).box(0,0,-d/2,w,Math.min(fl,h),d,rnd()<.5?'#a19c91':col).mat(bare).box(0,fl,-d/2,w,h-fl,d,col);
-  m.mat(0);for(let y=fl;y<h-1;y+=fl)m.box(0,y-.1,-d/2,w+.2,.2,d+.2,'#aaa499');m.mat(3);
-  if(front){
-    const n=Math.max(1,Math.floor(w/2.6));
-    for(let y=0;y*fl<h-2.2;y++)for(let i=0;i<n;i++){
-      const x=(i+.5)*w/n-w/2,b=y*fl;
-      if(!y&&i===0){m.box(x,0,.04,1.2,2.3,.1,pick(ROOF));continue}
-      const fr=rnd()<.5?'#8d8a82':'#6b5a48';m.box(x,b+.94,.05,1.6,.08,.2,'#aaa499').mat(2).box(x,b+1.02,.02,1.36,1.3,.05,rnd()<.1?'#c9a868':'#27343a').mat(3);
-      for(const e of[-1,1])m.box(x+e*.7,b+1,.05,.07,1.36,.12,fr);m.box(x,b+2.32,.05,1.47,.07,.12,fr);
-      if(rnd()<.6)for(let g=-3;g<4;g++)m.box(x+g*.19,b+1.02,.13,.025,1.3,.025,'#3a3835');else m.box(x,b+1.02,.07,.05,1.3,.05,fr).box(x,b+1.66,.07,1.36,.05,.05,fr);
-      if(rnd()<.35){const y1=b+2.75;m.yero([x-1,y1,.05],[x+1,y1,.05],[x+1,y1-.45,.85],[x-1,y1-.45,.85],pick(ROOF),6)}
-      if(y&&rnd()<.25){m.box(x,b+.62,.3,1.4,.3,.5,'#8d5a3b');for(let k=-2;k<3;k++)m.box(x+k*.25,b+.9,.3,.2,rr(.2,.5),.25,'#4f8a45')}
-    }
-    if(rnd()<.35)m.box(w/2-.6,rr(4,h-1.4),.3,.9,.6,.6,'#e6e6e0');
-  }
-  const o=.45,t=rnd();
-  if(t<.45){const r=h+rr(1.1,1.9),n=Math.round(w*1.6);
-    m.yero([-w/2-o,r,-d/2],[w/2+o,r,-d/2],[w/2+o,h-.15,o],[-w/2-o,h-.15,o],roof,n);
-    m.yero([-w/2-o,r,-d/2],[w/2+o,r,-d/2],[w/2+o,h-.15,-d-o],[-w/2-o,h-.15,-d-o],roof,n);
-    for(const s of[-1,1])m.tri([s*w/2,h,0],[s*w/2,h,-d],[s*w/2,r,-d/2],alt)}
-  else if(t<.72){const n=Math.round(w*1.6);
-    m.yero([-w/2-o,h+1.3,-d-o],[w/2+o,h+1.3,-d-o],[w/2+o,h+.1,o],[-w/2-o,h+.1,o],roof,n);
-    for(const s of[-1,1])m.tri([s*w/2,h,0],[s*w/2,h,-d],[s*w/2,h+1.25,-d],col);
-    for(let i=0;i<3;i++)if(rnd()<.6)m.box(rr(-w/3,w/3),h+.6,rr(-d*.8,-d*.3),.7,.3,.7,'#2b2b2b')}
-  else{m.box(0,h,-d/2,w+.3,.2,d+.3,'#cfc6b4').box(0,h+.2,-.05,w,.55,.12,alt);
-    if(rnd()<.6)m.box(w/4,h+.2,-d*.6,1.5,1.9,1.5,'#4f86a8').box(w/4,h+2.1,-d*.6,1.2,.25,1.2,'#3b6c8a');
-    for(const s of[-1,1])m.box(s*(w/2-.2),h+.2,-d+.3,.07,1.2,.07,'#7a4a35');
-    return true}
-}
-const sheer=h=>h?Math.max(2,Math.min(4,h))*3.1+.4:pick([6.3,6.6,6.6,8.6,9.4,9.7]);
+// build a house, and keep where people can stand on its roof and where a shop sign fits
+function build(x,z,ry,w,d,floors,detail,front){const o=house(town.at(x,0,z,ry),w,d,floors,detail),c=Math.cos(ry),s=Math.sin(ry);if(!front)return;
+  for(const[a,y,b,room]of o.stand)fans.push([x+a*c+b*s,y,z-a*s+b*c,ry,room]);for(const[a,b,k]of o.signs)signSpots.push([x+a*c+b*s,z-a*s+b*c,ry,k])}
 // the real buildings, each turned to the nearest street
 for(const[x0,z0,x1,z1,floors]of houses){
   const cx=(x0+x1)/2,cz=(z0+z1)/2,n=PATHS.map(p=>({...nearest(p,cx,cz),hw:p.hw})).sort((a,b)=>a.d-b.d)[0];
   const side=[[x0-n.x,-1,0],[n.x-x1,1,0],[z0-n.z,0,-1],[n.z-z1,0,1]].sort((a,b)=>b[0]-a[0])[0],[far,ux,uz]=side;
-  const w=ux?z1-z0:x1-x0,d=ux?x1-x0:z1-z0,fx=ux?(ux<0?x0:x1):cx,fz=uz?(uz<0?z0:z1):cz,ry=Math.atan2(ux,uz),front=far<n.hw+.6,h=sheer(floors);
-  rects.push([x0,z0,x1,z1]);const flat=house(town.at(fx,0,fz,ry),w,d,h,far<n.hw+14);
-  if(front&&flat)for(let k=0;k<w/9;k++)fans.push([fx-ux*.9+(ux?0:(k+.5)*9-w/2),h+.2,fz-uz*.9+(ux?(k+.5)*9-w/2:0),ry]);
-  if(front&&w>4.5)signSpots.push([fx+ux*.3,fz+uz*.3,ry,w])}
+  const w=ux?z1-z0:x1-x0,d=ux?x1-x0:z1-z0,fx=ux?(ux<0?x0:x1):cx,fz=uz?(uz<0?z0:z1):cz,ry=Math.atan2(ux,uz),front=far<n.hw+.6;
+  rects.push([x0,z0,x1,z1]);build(fx,fz,ry,w,d,floors,far<n.hw+14,front)}
 // made-up houses where the map has a gap, so there is always something to see at the edge of the street
 const mark=MAP.landmark;if(mark)rects.push(mark.clear);
 function row(x0,z0,x1,z1,hw,sides=[1,-1]){
@@ -71,7 +40,7 @@ function row(x0,z0,x1,z1,hw,sides=[1,-1]){
         if(!free(...r))continue;
         ok=true;rects.push(r);
         if(w<2.6||d<4)town.at(fx,0,fz,ry).mat(4).box(0,0,-d/2,w,5.2,d,'#a19c91').mat(3);       // a plain wall in the small gaps
-        else{const h=lay?rr(6.5,11):sheer(0),flat=house(town.at(fx,0,fz,ry),w,d,h,!lay);if(!lay&&flat)fans.push([fx+nx*.9,h+.2,fz+nz*.9,ry]);if(!lay&&w>4.5)signSpots.push([fx-nx*.3,fz-nz*.3,ry,w])}
+        else build(fx,fz,ry,w,d,0,!lay,!lay);
         a+=w+.05;break}
       if(!ok)a+=.6}
   }}
@@ -86,7 +55,7 @@ if(MAP.river){const z=55+TUNE.halfWidth+.45;town.at(0,0,0,0).mat(0).box(81,0,z,1
  for(let x=-11;x<=173;x+=2.3)town.box(x,4.5,z,.07,.95,.07,'#6f7f86');for(const y of[4.95,5.4])town.tube([-12,y,z],[174,y,z],.035,.035,'#6f7f86',5);
  for(let x=-6;x<172;x+=rr(13,24))tree(x,z+rr(2,4),rr(7.5,10.5));
  for(const s of[-1,1])town.mat(0).box(s<0?-12:174,0,z+24,.6,4.4,48,'#a5a096').mat(3);
- for(let x=-55;x<220;){const w=rr(6,13);if(mark&&x+w>mark.clear[0]&&x<mark.clear[2]){x=mark.clear[2]+.3;continue}house(town.at(x+w/2,0,128,Math.PI),w,9,sheer(0),true);x+=w+rr(0,1.5)}}
+ for(let x=-55;x<220;){const w=rr(6,13);if(mark&&x+w>mark.clear[0]&&x<mark.clear[2]){x=mark.clear[2]+.3;continue}build(x+w/2,128,Math.PI,w,9,0,true);x+=w+rr(0,1.5)}}
 
 // posts, wires, laundry and fiesta flags over the straights
 const wires=[];
@@ -99,8 +68,10 @@ CORNERS.forEach((c,i)=>{
   const P=(a,o,y)=>[c[0]+ux*a+nx*o,y,c[1]+uz*a+nz*o];let prev=null;
   for(let a=14;a<L-12;a+=17){
     const b=P(a,H,0);if(mouth(b[0],b[2])){prev=null;continue}town.at(b[0],0,b[2],Math.atan2(ux,uz)).box(0,0,0,.3,12.4,.3,'#7b6a58').box(0,11.5,0,2,.14,.14,'#6a5a4a').box(.45,8.6,0,.55,.9,.55,'#8c9296');
-    const tops=[-.8,0,.8].map(o=>[b[0]+nx*o*.3,11.7+o*.2,b[2]+nz*o*.3]);
-    if(prev)tops.forEach((t,k)=>wire(sag(prev[k],t,.7+k*.3)));prev=tops}
+    const tops=[-.8,0,.8,-.5,.4,.1,-.2].map((o,k)=>[b[0]+nx*o*.3,k<3?11.7+o*.2:10.1-k*.35,b[2]+nz*o*.3]);
+    if(prev)tops.forEach((t,k)=>wire(sag(prev[k],t,k<3?.7+k*.3:rr(.7,1.5))));prev=tops;
+    for(let k=0;k<7;k++){const e=P(a+rr(-9,9),(k%3?1:-1)*(H+.5),rr(5.6,8));wire(sag([b[0],rr(8.2,10),b[2]],e,rr(.15,.6),6))}           // lines to the houses
+    for(let k=0;k<3;k++){const R=rr(.3,.5),y=rr(8,9.6),o=[];for(let i=0;i<=12;i++)o.push([b[0]+ux*Math.cos(i/12*6.283)*R-nx*.2,y+Math.sin(i/12*6.283)*R,b[2]+uz*Math.cos(i/12*6.283)*R-nz*.2]);wire(o)}}   // spare cable, coiled
   for(let a=16,k=0;a<L-14;a+=8.5,k++){const o=k%2?H+.05:-H-.05,b=P(a,o,0),cl=CLOTH[k%6+1];if(mouth(b[0],b[2]))continue;town.at(b[0],0,b[2],0).box(0,0,0,.16,6.6,.16,'#c9a45c');
     const v=[-ux*1.1,-uz*1.1];town.quad([0,6.5,0],[v[0],6.3,v[1]],[v[0],5.5,v[1]],[0,5.3,0],cl)}
   for(let a=22;a<L-14;a+=21){

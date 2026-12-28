@@ -22,7 +22,8 @@ import {state,input} from './state.js';
 import {fmt} from './utils.js';
 import {MAP} from './map.js';
 import {hug} from './track.js';
-import {cam,uni} from './scene.js';
+import {cam,uni,scene} from './scene.js';
+import {crowd} from './crowd.js';
 import {lilies} from './floaters.js';
 import {slicks,throws,boxes} from './powerups.js';
 import {foam} from './particles.js';
@@ -60,5 +61,5 @@ function frame(t){requestAnimationFrame(frame);if(held)return;const raw=(t-last)
     if(!was&&!capped&&slow>.027){if(pr>.9){if(pr===full){was=slow;wait=3}pr=Math.max(.85,pr*.8);if(!was)slow=.016;size()}else if(uni.uQ.value){uni.uQ.value=0;slow=.016}}}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)AC?.suspend();else if(AC&&state.mode!=='menu')AC.resume()});
 if(SET.quality==='low')quality();open();
-window.bangka={SET,screen,show,setRide,todo,HULLS,RIDERS,look(v){state.view=v},MAP,TUNE,FUN,RIVALS,get s(){return{paused:state.paused,solo:state.solo,b:state.b,level:state.level,time:state.time,laps:state.laps,mode:state.mode,surge:state.surge,ride:state.ride,drift:state.drift,place:place(),slack:hug(state.b.x,state.b.z).slack}},input,hold(v){held=v},step,draw,hud,begin,pilot,callSurge,ghostAt,gap,ghostTime,useItem,showItem,slicks,throws,lilies,boxes,put(x,z,a,l,p){state.b.x=x;state.b.z=z;state.b.a=a;state.level=l;state.b.lap=p;state.b.vx=state.b.vz=0;state.snap=true},info:renderer.info};
+window.bangka={scene,crowd,SET,screen,show,setRide,todo,HULLS,RIDERS,look(v){state.view=v},MAP,TUNE,FUN,RIVALS,get s(){return{paused:state.paused,solo:state.solo,b:state.b,level:state.level,time:state.time,laps:state.laps,mode:state.mode,surge:state.surge,ride:state.ride,drift:state.drift,place:place(),slack:hug(state.b.x,state.b.z).slack}},input,hold(v){held=v},step,draw,hud,begin,pilot,callSurge,ghostAt,gap,ghostTime,useItem,showItem,slicks,throws,lilies,boxes,put(x,z,a,l,p){state.b.x=x;state.b.z=z;state.b.a=a;state.level=l;state.b.lap=p;state.b.vx=state.b.vz=0;state.snap=true},info:renderer.info};
 requestAnimationFrame(t=>{last=t;frame(t)});

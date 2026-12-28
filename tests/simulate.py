@@ -30,6 +30,22 @@ RACE = """() => {
   return { mode: B.s.mode, time: +B.s.time.toFixed(1), place: document.getElementById('total').textContent };
 }"""
 
+# people on the roofs who have nothing right under their feet
+FLOATING = """() => {
+  const B = bangka; let town = null;
+  B.scene.traverse(o => { if (o.isMesh && o.castShadow && o.geometry.attributes.aM && (!town || o.geometry.attributes.position.count > town.geometry.attributes.position.count)) town = o; });
+  const p = town.geometry.attributes.position.array, side = (i, j, x, z) => (p[j] - p[i]) * (z - p[i + 2]) - (p[j + 2] - p[i + 2]) * (x - p[i]);
+  return B.crowd.filter(c => {
+    const { x, z } = c.position, y = c.userData.y;
+    for (let i = 0; i < p.length; i += 9) {
+      const a = side(i, i + 3, x, z), b = side(i + 3, i + 6, x, z), d = side(i + 6, i, x, z), s = a + b + d;
+      if (Math.abs(s) < 1e-9 || !((a >= 0 && b >= 0 && d >= 0) || (a <= 0 && b <= 0 && d <= 0))) continue;
+      if (Math.abs((b * p[i + 1] + d * p[i + 4] + a * p[i + 7]) / s - y) < .08) return false;
+    }
+    return true;
+  }).length;
+}"""
+
 with sync_playwright() as p:
     browser = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
     page = browser.new_page(viewport={"width": 390, "height": 760})
@@ -40,6 +56,9 @@ with sync_playwright() as p:
         page.goto(page_url + "?map=" + m["id"], wait_until="domcontentloaded")
         page.wait_for_function("window.bangka && !bangka.todo.size")
         page.evaluate("bangka.hold(true)")
+        floating = page.evaluate(FLOATING)
+        if floating:
+            errors.append(f"{floating} people float in {m['name']}")
         for n in range(races):
             result = page.evaluate(RACE)
             print(f"{m['name']} {n + 1}: {result['mode']}, {result['time']} s, {result['place']}")

@@ -7,7 +7,7 @@ import {SURGE,WAVES,f} from './waves.js';
 export class Mesher{
   constructor(){this.p=[];this.c=[];this.k=[];this.m=3;this.at(0,0,0,0)}
   at(x,y,z,r){this.o=[x,y,z,Math.cos(r),Math.sin(r)];return this}
-  mat(m){this.m=m;return this}                                   // surface: 0 wall, 1 roof sheet, 2 glass, 3 plain, 4 bare hollow blocks, 5 leaves
+  mat(m){this.m=m;return this}                                   // surface: 0 wall, 1 roof sheet, 2 glass, 3 plain, 4 bare hollow blocks, 5 leaves, 6 boards, 7 new smooth wall
   v(a){this.k.push(this.m);const[x,y,z,c,s]=this.o;this.p.push(x+a[0]*c+a[2]*s,y+a[1],z-a[0]*s+a[2]*c)}
   tri(a,b,c,col,k=1){const q=Mesher.col(col);for(const v of[a,b,c]){this.v(v);this.c.push(q.r*k,q.g*k,q.b*k)}return this}
   quad(a,b,c,d,col,k){return this.tri(a,b,c,col,k).tri(a,c,d,col,k)}
@@ -47,11 +47,15 @@ townMat.onBeforeCompile=s=>{for(const k of['uL','uT','uS','uA','uN','uF'])s.unif
         c*=.8+.28*id;c=mix(c*.6,c,smoothstep(.0,.05,min(.5-e.x,(.5-e.y)*.6)));}
       else c=mix(c,vec3(.33,.32,.29)*(.8+.4*n3.g),smoothstep(.6,.68,n2.r*.6+n1.b*.45)*.8);     // paint that came off
       float st=texture2D(uN,vec2(p.x*.33,p.y*.022)).g;c*=.74+.34*n1.r+.2*n3.g;c=mix(c,c*vec3(.45,.43,.38),smoothstep(.48,.78,st)*.75);}
-    else if(vM<1.5){float ru=smoothstep(.5,.78,n1.r*.55+n2.g*.3+n3.r*.2);c*=.8+.35*n2.r;c=mix(c,vec3(.2,.085,.04)*(.7+.7*n3.g),ru*.85);}   // rust
+    else if(vM<1.5){float ru=smoothstep(.5,.78,n1.r*.55+n2.g*.3+n3.r*.2);c*=.8+.35*n2.r;c=mix(c,vec3(.2,.085,.04)*(.7+.7*n3.g),ru*.85);
+      vec2 sl=vec2(-gn.z,gn.x);float wv=dot(vW.xz,sl/max(length(sl),.01))*38.;c*=1.+.3*sin(wv)*(1.-smoothstep(.6,2.2,fwidth(wv)))*step(.03,length(sl));}   // rust
     else if(vM<2.5){vec3 V=normalize(vW-cameraPosition);if(dot(V,gn)>0.)gn=-gn;c=mix(c*.5,skyAt(reflect(V,gn),uSun)*.55,.18+.7*pow(1.-abs(dot(V,gn)),3.));}
     else if(vM<3.5)c*=.82+.3*n2.r;
+    else if(vM>6.5){c*=.9+.12*n1.r+.06*n3.g;float st=texture2D(uN,vec2(p.x*.33,p.y*.022)).g;c=mix(c,c*vec3(.72,.7,.66),smoothstep(.55,.85,st)*.5);}   // a newer wall, only a little dirty
+    else if(vM>5.5){float b=p.y*5.5,id=fract(sin(floor(b)*78.2+floor(p.x*.4+floor(b)*.37)*12.9)*43758.5),e=abs(fract(b)-.5);                     // boards, each a little different
+      c*=.68+.5*id;c*=.72+.5*texture2D(uN,vec2(p.x*.25,p.y*3.)).r;c=mix(c,vec3(.3,.29,.27)*(.7+.6*n3.g),smoothstep(.45,.75,n2.g)*.45);c*=1.-.6*smoothstep(.42,.49,e);}
     if(an.y<.7)c*=mix(.58,1.,smoothstep(0.,4.5,vW.y-uL));                              // less light low between the houses
-    c=mix(c,c*vec3(.5,.55,.36),smoothstep(4.6,3.2,vW.y+n2.r*1.2)*(vM<.5||vM>3.5?.7:.35));   // stain from the highest flood
+    c=mix(c,c*vec3(.5,.55,.36),smoothstep(4.6,3.2,vW.y+n2.r*1.2)*(vM<.5||(vM>3.5&&vM<6.5)?.7:.35));   // stain from the highest flood
     diffuseColor.rgb=c;}
     ${SURGE('vW.xz','sh')}float hh=vW.y-uL-sh${WAVES.map(([a,b,k,o,A])=>`-${f(A)}*sin((${f(a)}*vW.x+${f(b)}*vW.z)*${f(k)}+${f(o)}*uT)`).join('')};
     diffuseColor.rgb*=mix(vec3(.36,.36,.3),vec3(1.),smoothstep(.2,.7,hh+.25*texture2D(uN,vW.xz*.2+vW.y*.1).g));
