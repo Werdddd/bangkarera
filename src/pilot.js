@@ -4,6 +4,7 @@ import {state} from './state.js';
 import {ROUTES,nearest,PATHS} from './track.js';
 import {JEEPS} from './town.js';
 import {CUTS,inside} from './map.js';
+import {STATION,ready,byItself,forecast} from './pumps.js';
 
 /* ---------- rival steering and route choice ---------- */
 const isOpen=(c,l)=>c.kind==='roofs'?l>=ROOFS_OPEN:l<=BRIDGE_CLOSES;
@@ -14,6 +15,7 @@ export function pilot(o){                                        // steers a riv
   const ahead=d=>{let i=n.i,l=-Math.hypot(n.x-P[i][0],n.z-P[i][1]);for(;;){const a=P[i%N],c=P[(i+1)%N],e=Math.hypot(c[0]-a[0],c[1]-a[1])||.01;if(l+e>=d){const t=(d-l)/e;return{x:lerp(a[0],c[0],t),z:lerp(a[1],c[1],t),tx:(c[0]-a[0])/e,tz:(c[1]-a[1])/e}}l+=e;i++}};
   const q=ahead(5+sp*.2),far=ahead(7+sp*.55);let off=o.lane||0,go=1;
   if(n.tx*far.tx+n.tz*far.tz<.8){off*=.3;if(sp>17)go=.6}
+  if(STATION&&o.eager&&ready()&&!byItself()){const p=STATION.place(o.x,o.z),e=STATION.place(...STATION.ring).l-p.l;if(e>-1&&e<32&&Math.abs(p.o)<8)off=STATION.lane}   // this one wants the pumps
   if(state.level<JEEP_CLEAR)for(const[x,z]of JEEPS){const e=-(x-o.x)*Math.sin(o.a)-(z-o.z)*Math.cos(o.a);
     if(e>-3&&e<24&&Math.hypot(x-o.x,z-o.z)<25){const m=nearest(PATHS[0],x,z),side=(x-m.x)*-m.tz+(z-m.z)*m.tx;off=side>0?-2.4:2.4}}
   let tx=q.x-q.tz*off-o.x,tz=q.z+q.tx*off-o.z;
@@ -21,7 +23,7 @@ export function pilot(o){                                        // steers a riv
     if(d<11&&d>1&&(dx*-Math.sin(o.a)+dz*-Math.cos(o.a))/d>-.2){tx=dx+state.b.vx*.2;tz=dz+state.b.vz*.2;go=1.18}}
   return{steer:clamp(wrap(Math.atan2(-tx,-tz)-o.a)*2.6,-1,1),go}}
 export function choose(o){                                       // pick the long way or a shortcut
-  const want=TUNE.level[Math.min(state.b.lap,3)-1];o.route=0;
+  o.route=0;if(o.gate===1)o.eager=o.style==='gamble'&&Math.random()<.45;   // on some laps Tsamba goes for the pumps
   const k=o.gate===1?1:o.gate===2?2:0;if(!k)return;
-  const open=isOpen(CUTS[k-1],Math.max(state.level,want));
+  const open=isOpen(CUTS[k-1],forecast());
   if(open?Math.random()<(o.cut||0)||state.b.prog-o.prog>18:o.style==='gamble'&&Math.random()<.25)o.route=k}

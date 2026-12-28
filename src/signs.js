@@ -24,6 +24,6 @@ export const sgA=sign('Shortcut','#1f8a5b','#fff',6,1.9,'Low bridge: open'),sgB=
 for(const[g,c]of[[sgA,BRIDGE],[sgB,ROOFS]]){const[x,z]=c.at(c.edge[0]-c.d*.6);g.position.set(x,9.8,z);g.rotation.y=c.flat?-c.d*Math.PI/2:c.d>0?Math.PI:0}
 // real street names, on the first pole after each corner
 streets.forEach((n,i)=>{if(!n)return;const a=CORNERS[i],b=CORNERS[(i+1)%CORNERS.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),x=(b[0]-a[0])/l,z=(b[1]-a[1])/l,s=sign(n,'#17563a','#f4f1e6',3.4,.72);s.position.set(a[0]+x*15.8+z*5.4,5.5,a[1]+z*15.8-x*5.4);s.rotation.y=Math.atan2(-x,-z)});
-if(MAP.landmark){const{kind,at,turn}=MAP.landmark,t=turn*Math.PI/180,c=Math.cos(t),n=Math.sin(t);
-  for(const[txt,bg,ink,w,h,x,y,z,r]of WORDS[kind]){const s=sign(txt,bg,ink,w,h);s.repaint(txt,bg,ink,'',true);s.position.set(at[0]+x*c+z*n,y,at[1]-x*n+z*c);s.rotation.y=t+r}}
+for(const{kind,at,turn}of[MAP.landmark,MAP.pump&&{...MAP.pump,kind:'pump'}].filter(Boolean)){const t=turn*Math.PI/180,c=Math.cos(t),n=Math.sin(t);
+  for(const[txt,bg,ink,w,h,x,y,z,r,sub='']of WORDS[kind]){const s=sign(txt,bg,ink,w,h);s.repaint(txt,bg,ink,sub,true);s.position.set(at[0]+x*c+z*n,y,at[1]-x*n+z*c);s.rotation.y=t+r}}
 document.fonts&&Promise.all([document.fonts.load('40px Bungee'),document.fonts.load('700 40px Rubik')]).then(()=>signs.forEach(s=>s.repaint(...s.last))).catch(()=>{});

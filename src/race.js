@@ -15,17 +15,18 @@ import {SET,modeOf} from './settings.js';
 import {show} from './screens.js';
 import {stopReel} from './reel.js';
 import {startCoach} from './coach.js';
+import {STATION,byItself} from './pumps.js';
 import {resetGhost,saveGhost,ownTime,canShare,duel} from './ghost.js';
 
 const INTRO=2.6;                                                  // seconds the name of the place stays up
 /* ---------- race flow: reset, start, laps, finish ---------- */
 // Best times from the old made-up track do not count on the real streets.
 try{if(localStorage.getItem('bangka-track')!=='2'){localStorage.removeItem('bangka-best');localStorage.setItem('bangka-track','2')}}catch(e){}
-const spawn=(x,z)=>({x,z,a:0,vx:0,vz:0,w:0,boost:.5,burst:0,roll:0,pitch:0,y:1,hit:0,on:false,stuck:0,still:0,ax:x,az:z,wake:0,lap:1,gate:0,route:0,prog:0,fin:0,waved:0,mass:1,nf:0,item:null,useT:0,spin:0,blind:0,sweep:0,safe:0,reel:0,next:null,last:null,turbo:0,shield:0,dim:0,loud:0});
+const spawn=(x,z)=>({x,z,a:0,vx:0,vz:0,w:0,boost:.5,burst:0,roll:0,pitch:0,y:1,hit:0,on:false,stuck:0,still:0,ax:x,az:z,wake:0,lap:1,gate:0,route:0,prog:0,fin:0,waved:0,mass:1,nf:0,item:null,useT:0,spin:0,blind:0,sweep:0,safe:0,reel:0,next:null,last:null,turbo:0,shield:0,dim:0,loud:0,eager:false});
 export function reset(why){                                        // why: 'menu' or 'garage' when it is not for a race
   const m=modeOf(SET.kind);state.solo=!why&&m.solo;state.boxes=!!why||m.boxes;state.paused=false;state.view=null;state.blast=null;stopReel();$('pop').classList.remove('show');startCoach();
   state.b=spawn(2.8,MAP.start+15);[[-2.8,MAP.start+15],[2.8,MAP.start+6],[-2.8,MAP.start+6]].forEach((p,i)=>Object.assign(RIVALS[i],spawn(...p),{mass:[1,1.7,1][i]}));
-  state.level=TUNE.level[0];state.time=0;state.laps=[];state.wrong=state.drift=state.skim=state.ride=0;state.surge=null;uni.uA.value=0;state.hitAt=-9;solids.forEach(q=>q.near=null);state.lastSplash=-9;resetGhost();boxes.forEach(q=>q.off=0);lilies.forEach(q=>q.off=0);while(slicks.length)scene.remove(slicks.pop().o);while(throws.length)scene.remove(throws.pop().o);showItem();
+  state.level=TUNE.level[0];state.time=0;state.laps=[];state.wrong=state.drift=state.skim=state.ride=0;state.surge=null;state.pump=state.pumped=state.flow=state.streamed=0;uni.uA.value=0;state.hitAt=-9;solids.forEach(q=>q.near=null);state.lastSplash=-9;resetGhost();boxes.forEach(q=>q.off=0);lilies.forEach(q=>q.off=0);while(slicks.length)scene.remove(slicks.pop().o);while(throws.length)scene.remove(throws.pop().o);showItem();
   drums.forEach(d=>{d.x=d.X;d.z=d.Z;d.vx=d.vz=0});fish.forEach(q=>q.off=0);boards()}
 export function boards(){const A=state.level<=BRIDGE_CLOSES,B=state.level>=ROOFS_OPEN;
   if(A!==state.bA){state.bA=A;sgA.repaint('Shortcut',A?'#1f8a5b':'#d8392b','#fff',A?'Low bridge: open':'Low bridge: too low')}
@@ -36,7 +37,7 @@ export function crossed(){
   state.laps.push(state.time-state.laps.reduce((a,c)=>a+c,0));state.b.lap++;
   if(state.b.lap>TUNE.laps){finish();return}
   tone(440,880,.5);cheer(.7);
-  say('Tumataas ang tubig!',state.b.lap===2?'Rooftop shortcut opens this lap':'Bridge is blocked. Ride over the jeepneys!',3.4)}
+  say('Tumataas ang tubig!',state.b.lap===2?'Rooftop shortcut opens this lap':STATION?(byItself()?'Bridge is blocked until the pumps start':'Bridge is blocked. The green ring starts the pumps!'):'Bridge is blocked. Ride over the jeepneys!',3.4)}
 function finish(){const pl=place(),kind=SET.kind,key=slot('bangka-best',MAP,kind);state.b.fin=state.time;state.mode='done';state.b.lap=3;
   let best=null;try{best=+localStorage.getItem(key)||null}catch(e){}
   const rec=!best||state.time<best;if(rec)try{localStorage.setItem(key,state.time)}catch(e){}

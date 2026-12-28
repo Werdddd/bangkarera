@@ -8,6 +8,7 @@ export const state={
   solo:false,paused:false,won:false,boxes:true,intro:0,                           // solo: no rivals on the water
   count:0,shake:0,wrong:0,T:0,surge:null,                    // T: seconds since load, drives the waves
   drift:0,skim:0,ride:0,rode:false,hitAt:-9,lastSplash:-9,blast:null,
+  pump:0,pumped:0,flow:0,streamed:0,                         // pumping station: seconds left, last lap it was used, how hard the water runs, time you rode its stream
   bA:undefined,bB:undefined,                                 // is the bridge / rooftop shortcut open
   msgT:0,snap:true,muted:false,view:null};                             // snap: jump the camera instead of easing. view: close-up camera, see camera.js
 export const input={l:0,r:0,boost:0,back:0,up:0};

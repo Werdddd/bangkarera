@@ -18,6 +18,7 @@ import {SET} from './settings.js';
 import {hum} from './sound.js';
 import {music} from './music.js';
 import {mirror} from './mirror.js';
+import {drawPumps,pumpNoise} from './pumps.js';
 
 /* ---------- camera and drawing ---------- */
 let camA=0,pull=0;const brooms=[0,1,2,3].map(()=>{const m=new THREE.Mesh(broomGeo,plain);m.scale.setScalar(2);m.rotation.order='YXZ';m.visible=false;scene.add(m);return m});
@@ -42,7 +43,7 @@ export function draw(dt){
   // a brownout darkens your whole view
   const dark=state.b.dim>0?.3:RIVALS.some(v=>v.dim>POWER.dim-.5)?.6:1;renderer.toneMappingExposure=lerp(renderer.toneMappingExposure,1.05*dark*(state.b.dim>0&&Math.sin(state.T*37)>.93?1.7:1),Math.min(1,9*dt));
   const away=state.solo||state.mode==='garage';for(const v of RIVALS){v.mesh.visible=!away;if(away)v.tag.visible=false}
-  drawGhost();
+  drawGhost();drawPumps();
   for(const d of drums)d.o.visible=state.mode!=='garage',d.o.position.set(d.x,state.level+waveY(d.x,d.z,state.T)+.12,d.z),d.o.rotation.set(Math.sin(state.T*1.3+d.X)*.15,0,Math.cos(state.T*1.1+d.Z)*.15);
   for(const q of lilies)q.o.visible=!(q.off>0),q.o.position.set(q.x,state.level+waveY(q.x,q.z,state.T)-.02,q.z);
   for(const q of fish){q.o.visible=q.off<=0;q.o.position.set(q.x,state.level+1.15+Math.sin(state.T*2.5+q.x)*.2,q.z);q.o.rotation.y=state.T*1.6+q.z}
@@ -67,7 +68,7 @@ export function draw(dt){
   sky.position.copy(cam.position);water.position.set(MIDX,state.level,MIDZ);
   [state.b,...RIVALS].forEach((o,i)=>uni.uB.value[i].set(away&&i?1e5:o.x,o.z,Math.sin(o.a),Math.cos(o.a)));mirror();
   renderer.render(scene,cam);
-  hum(dt,sp,rush,fans);music();
+  hum(dt,sp,rush,fans,pumpNoise());music();
 }
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Turning around your boat. view: angle from the bow, height, distance, and the point to look at (height, distance behind the middle)

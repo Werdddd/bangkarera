@@ -28,6 +28,7 @@ for(const[x0,z0,x1,z1,floors]of houses){
   rects.push([x0,z0,x1,z1]);build(fx,fz,ry,w,d,floors,far<n.hw+14,front)}
 // made-up houses where the map has a gap, so there is always something to see at the edge of the street
 const mark=MAP.landmark;if(mark)rects.push(mark.clear);
+if(MAP.pump)rects.push(MAP.pump.clear);
 function row(x0,z0,x1,z1,hw,sides=[1,-1]){
   const L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L;
   for(const s of sides){
@@ -72,7 +73,7 @@ CORNERS.forEach((c,i)=>{
     if(prev)tops.forEach((t,k)=>wire(sag(prev[k],t,k<3?.7+k*.3:rr(.7,1.5))));prev=tops;
     for(let k=0;k<7;k++){const e=P(a+rr(-9,9),(k%3?1:-1)*(H+.5),rr(5.6,8));wire(sag([b[0],rr(8.2,10),b[2]],e,rr(.15,.6),6))}           // lines to the houses
     for(let k=0;k<3;k++){const R=rr(.3,.5),y=rr(8,9.6),o=[];for(let i=0;i<=12;i++)o.push([b[0]+ux*Math.cos(i/12*6.283)*R-nx*.2,y+Math.sin(i/12*6.283)*R,b[2]+uz*Math.cos(i/12*6.283)*R-nz*.2]);wire(o)}}   // spare cable, coiled
-  for(let a=16,k=0;a<L-14;a+=8.5,k++){const o=k%2?H+.05:-H-.05,b=P(a,o,0),cl=CLOTH[k%6+1];if(mouth(b[0],b[2]))continue;town.at(b[0],0,b[2],0).box(0,0,0,.16,6.6,.16,'#c9a45c');
+  for(let a=16,k=0;a<L-14;a+=8.5,k++){const o=k%2?H+.05:-H-.05,b=P(a,o,0),cl=CLOTH[k%6+1],s=MAP.pump?.clear;if(mouth(b[0],b[2])||(s&&b[0]>s[0]-2&&b[0]<s[2]+2&&b[2]>s[1]-2&&b[2]<s[3]+2))continue;town.at(b[0],0,b[2],0).box(0,0,0,.16,6.6,.16,'#c9a45c');
     const v=[-ux*1.1,-uz*1.1];town.quad([0,6.5,0],[v[0],6.3,v[1]],[v[0],5.5,v[1]],[0,5.3,0],cl)}
   for(let a=22;a<L-14;a+=21){
     const y=10.6,A=P(a,-H,y),B=P(a+rr(-2,2),H,y),n=22,s=sag(A,B,.9,n);wire(s);town.at(0,0,0,0);
@@ -113,6 +114,7 @@ for(const[x,z,r,c]of JEEPS){
 // start arch
 {const m=town.at(0,0,START,0);for(const s of[-1,1])m.box(s*6.9,0,0,.5,12,.5,'#d8392b');m.box(0,12,0,14.6,.3,.7,'#ffd23f')}
 if(mark)LANDMARKS[mark.kind](town.at(mark.at[0],0,mark.at[1],mark.turn*Math.PI/180).mat(3));
+if(MAP.pump)LANDMARKS.pump(town.at(...[MAP.pump.at[0],0,MAP.pump.at[1]],MAP.pump.turn*Math.PI/180).mat(3));
 if(mark?.yard){const[x0,z0,x1,z1]=mark.yard;                     // a flooded churchyard behind a low wall and railings
   for(const[ax,az,bx,bz]of[[x0,z0,x0,z1],[x0,z1,x1,z1]]){const l=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/l,uz=(bz-az)/l;town.at((ax+bx)/2,0,(az+bz)/2,0).mat(0).box(0,0,0,Math.abs(ux)*l+.4,3.7,Math.abs(uz)*l+.4,'#b5ad9c').mat(3);
     town.at(0,0,0,0);for(let k=0;k<=l;k+=.9)town.box(ax+ux*k,3.7,az+uz*k,.06,1.3,.06,'#3a4146');town.tube([ax,4.95,az],[bx,4.95,bz],.05,.05,'#3a4146',5)}

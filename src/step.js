@@ -17,6 +17,7 @@ import {SET,PACE} from './settings.js';
 import {pilot} from './pilot.js';
 import {moveSurge} from './surge.js';
 import {drive,bump} from './physics.js';
+import {movePumps,target,lowest} from './pumps.js';
 
 /* ---------- one tick of the simulation ---------- */
 export function step(dt){
@@ -26,7 +27,7 @@ export function step(dt){
     if(n!==c){if(n>0){say(String(n),'',1);tone(330,330,.18)}else{state.mode='race';say('Go!','',.8);tone(660,660,.4)}}}
   const racing=state.mode==='race',auto=state.mode==='menu'||state.mode==='done',hold=['count','garage','intro'].includes(state.mode);
   if(racing||state.mode==='done')state.time+=dt;
-  moveSurge(dt);
+  moveSurge(dt);movePumps(dt);
 
   // you
   const both=input.l&&input.r,back=!auto&&(input.back||both),ap=auto&&pilot(state.b),steer=auto?ap.steer:both?0:input.l-input.r;
@@ -52,7 +53,7 @@ export function step(dt){
     if(d.vx*d.vx+d.vz*d.vz>.01){const g=hug(d.x,d.z);if(g.slack<.7){const e=g.d||1,nx=(d.x-g.x)/e,nz=(d.z-g.z)/e,v=d.vx*nx+d.vz*nz;d.x=g.x+nx*(g.hw-.7);d.z=g.z+nz*(g.hw-.7);if(v>0){d.vx-=nx*v*1.5;d.vz-=nz*v*1.5}}}}
   for(const q of fish){if(q.off>0)q.off-=dt;else if((q.x-state.b.x)**2+(q.z-state.b.z)**2<7){q.off=9;if(racing){gain(.34);tone(520,1040,.22);burst(q.x,q.z,8)}}}
 
-  const want=TUNE.level[Math.min(state.b.lap,3)-1];state.level+=clamp(want-state.level,-TUNE.riseSpeed*4*dt,TUNE.riseSpeed*dt);uni.uL.value=state.level;boards();
+  const want=Math.max(target(),lowest());state.level+=clamp(want-state.level,-TUNE.riseSpeed*4*dt,TUNE.riseSpeed*dt);uni.uL.value=state.level;boards();
   if(racing){state.wrong=(-Math.sin(state.b.a)*n.tx-Math.cos(state.b.a)*n.tz<-.5&&n.d<5&&sp>4)?state.wrong+dt:0;if(state.wrong>1.2)say('Wrong way','Turn the boat around',.4)}
   if(state.msgT>0&&(state.msgT-=dt)<=0)$('msg').style.opacity=0;
   state.shake=Math.max(0,state.shake-dt*2.2);

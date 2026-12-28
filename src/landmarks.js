@@ -48,6 +48,20 @@ export const LANDMARKS={
     for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])m.box(-14.5+a*1.9,15,-3.4+b*1.9,1,3.6,1,w);m.ball(-14.5,18.6,-3.4,2.8,2.3,2.8,w,14).box(-14.5,16.2,-3.4,1.1,1.3,1.1,'#6b5a34');
     cross(m,-14.5,20.7,-3.4,2.2,'#d8d4c8');cross(m,0,16.6,.3,3.4,'#8f8a7c')},
 
+  // A Bombastik pumping station, after the one on C-4 Road: red walls, green doors and flat roof, on a base above the flood. The outlet is at x = 3.3
+  pump(m){const R='#cf2f28',G='#1d7a56',L='#2a9a6c',C='#aaa498',P='#8f979a';
+    m.mat(0).box(0,0,-2.95,9.2,4,5.9,C).mat(3).box(0,3.85,-2.95,9.4,.18,6.1,'#bdb7aa');                                                  // base
+    m.mat(7).box(-1.1,4,-3.5,6.4,3.55,4.2,R).mat(3).box(-1.1,4,-1.25,6.6,.22,.5,'#b9261f').box(-1.1,4,-.95,6.6,.12,.5,'#b9261f');           // walls and steps
+    m.mat(7).box(-1.1,7.55,-3.05,7.6,.42,5.5,G).mat(3).box(-1.1,7.97,-3.05,7.2,.05,5.1,'#2b8f67').tube([-1.1,7.9,-.9],[-1.1,8.4,-.9],.07,.07,P,6);   // flat roof with a lamp on it
+    m.box(-1.1,4.22,-1.38,2.2,2.45,.06,'#15201d');for(const s of[-1,1]){m.box(-1.1+s*1.62,4.2,-1.26,1.05,2.5,.08,L);                         // doors, folded open
+      for(const y of[4.32,5.5])m.box(-1.1+s*1.62,y,-1.2,.85,1.02,.04,G);m.box(-1.1+s*1.18,5.35,-1.17,.06,.3,.08,'#d5d8d6')}
+    m.box(-1.1,4.3,-1.36,.9,1.7,.05,'#51605f').box(-1.35,5.2,-1.33,.14,.14,.04,'#e8453a').box(-.95,5.2,-1.33,.14,.14,.04,'#3dff9a');         // control panel inside
+    for(let i=0;i<4;i++)m.box(-4.33,5.1+i*.42,-3.4,.06,.2,1.9,'#4a1512').box(2.13,5.1+i*.42,-4.4,.06,.2,1.3,'#4a1512');                       // vents
+    m.mat(4).box(3.3,4,-1.75,2.2,1.05,3.1,'#9c968a').mat(7).box(3.3,5,-1.35,1.85,1.25,2.8,L).mat(3).box(3.3,5.12,.02,1.5,.98,.1,'#0e1614').box(3.3,6.25,-1.35,2,.1,2.95,G);   // the green outlet box
+    m.tube([2.05,6.75,-3.6],[3.3,6.75,-3.6],.42,.42,P,12).tube([3.3,6.75,-3.7],[3.3,6.15,-1.9],.42,.42,P,12).tube([2.12,6.75,-3.6],[2.28,6.75,-3.6],.56,.56,'#6f777a',12);     // big pipe into it
+    for(const x of[-3.9,-3])m.tube([x,.2,.12],[x,4.3,.12],.24,.24,P,10).tube([x,4.3,.12],[x,4.5,-1.4],.24,.24,P,10).tube([x,2.6,.12],[x,2.8,.12],.34,.34,'#6f777a',10);          // pipes that suck up the flood
+    for(const[a,b]of[[-2.5,1.9]]){for(let x=a;x<=b+.01;x+=(b-a)/4)m.tube([x,4,-.12],[x,4.95,-.12],.035,.035,'#e8c53a',5);for(const y of[4.5,4.95])m.tube([a,y,-.12],[b,y,-.12],.035,.035,'#e8c53a',5)}},
+
   // M/S Noah, the ship-shaped building on Sampaguita Street. The bow points to +z
   ship(m){const S=[];for(let i=0;i<=22;i++){const t=i/22;S.push([-19+t*38,5*Math.pow(Math.min(1,(1-t)*2.3),.62)*Math.min(1,.8+t*2),8.6+3.4*Math.pow(Math.max(0,t-.55)/.45,2)])}
     const flare=(w,y,t)=>w*(t>.6?.55+.45*Math.min(1,y/9):.93+.07*Math.min(1,y/6));
@@ -67,4 +81,5 @@ export const LANDMARKS={
 export const WORDS={
   cityhall:[['NAVOTAS CITY HALL','#dddcd6','#5d625f',17,1.9,0,9.05,.95,0]],
   sanjose:[['San Jose de Navotas','#d5cdbd','#4f3d33',11,.8,0,10.6,2.85,0]],
+  pump:[['Bombastik','#1d7a56','#fff8ea',5.4,.92,-1.1,7.08,-1.33,0,'Pumping Station']],
   church:[],ship:[['M/S NOAH','#1f55b0','#f4f4ee',4,1,4.02,7.5,8,1.35],['M/S NOAH','#1f55b0','#f4f4ee',4,1,-4.02,7.5,8,-1.35]]};

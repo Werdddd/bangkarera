@@ -29,6 +29,7 @@
 - `hulls.js`: `HULLS`, the boats you can choose. `riders.js`: `RIDERS`, the people; `face` sets each person's features. `hair.js`: `HAIR`, the hair styles, made of separate locks, and the beards. Add an entry to either list and it shows up in the menu. `sculpt.js`: melts simple shapes into smooth bodies. `finish.js`: the surfaces (`M`) of boats and riders. `boats.js`: puts them together (`setRide()`, `PICK`). `garage.js`: the camera on the choosing screens and the opening shot.
 - `scene.js`, `signs.js`, `crowd.js`, `floaters.js`, `powerups.js` (models), `particles.js`: the rest of what you see.
 - `physics.js`: `drive()`, physics for every boat. `pilot.js`: rival steering. `powers.js`: power-up effects, and `ODDS`, the chances by race position. `reel.js`: the spinning picker at the top. `surge.js`: the surge wave. `race.js`: reset, laps, finish.
+- `pumps.js`: the Bombastik pumping station (`PUMP` in `config.js`, `pump` in `maps.json`, building in `landmarks.js`), only in Kaunlaran so far. It sits between the two shortcuts: on lap 2 it shuts the rooftops behind you, on lap 3 it opens the bridge ahead.
 - `ghost.js`: records your race, replays the fastest one as a see-through boat, and works out the time gap.
 - `link.js`: packs a race into a challenge link (`#c=map.data`) and back. `duel` in `ghost.js` is the challenge being raced.
 - `step.js`: one 1/60 s tick. `camera.js`: `draw()`, camera and rendering. `hud.js`, `messages.js`, `standings.js`, `input.js`: interface.
@@ -45,6 +46,8 @@
 - Layer 1 is for things the water does not reflect.
 - The world modules build the scene as they load, and share one seeded random sequence (`rnd` in `utils.js`). The import order at the top of `game.js` decides how the town looks. Keep it.
 - A module cannot reassign a variable it imported. If two modules need to write a value, put it on `state`.
+- The water can fall during a race. `lowest()` in `pumps.js` holds it up while a boat is over the low roofs or a jeepney; anything new that boats float over needs the same.
+- In Time Trial and challenges the pumps start by themselves when you reach the station, so times stay fair. The ring is only for races and Practice.
 - A blocked shortcut must start flush with the street edge. A gap there traps boats.
 - Run `python3 tests/simulate.py` after changing physics, the track or rivals.
 - To add a power-up: icon, label and note in `powerups.js`, chances in `ODDS`, effect in `useItem()`. Add it to `ALONE` only if it is useful with no rivals. Attacks must go through `blocked()` and, when aimed at the player, `rested()`.
