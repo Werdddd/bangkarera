@@ -21,7 +21,9 @@ function free(x0,z0,x1,z1){
 function build(x,z,ry,w,d,floors,detail,front){const o=house(town.at(x,0,z,ry),w,d,floors,detail),c=Math.cos(ry),s=Math.sin(ry);if(!front)return;
   for(const[a,y,b,room]of o.stand)fans.push([x+a*c+b*s,y,z-a*s+b*c,ry,room]);for(const[a,b,k]of o.signs)signSpots.push([x+a*c+b*s,z-a*s+b*c,ry,k])}
 // the real buildings, each turned to the nearest street
+const own=MAP.pump?.clear;
 for(const[x0,z0,x1,z1,floors]of houses){
+  if(own&&x0<own[2]-.05&&x1>own[0]+.05&&z0<own[3]-.05&&z1>own[1]+.05)continue;             // the pumping station stands here
   const cx=(x0+x1)/2,cz=(z0+z1)/2,n=PATHS.map(p=>({...nearest(p,cx,cz),hw:p.hw})).sort((a,b)=>a.d-b.d)[0];
   const side=[[x0-n.x,-1,0],[n.x-x1,1,0],[z0-n.z,0,-1],[n.z-z1,0,1]].sort((a,b)=>b[0]-a[0])[0],[far,ux,uz]=side;
   const w=ux?z1-z0:x1-x0,d=ux?x1-x0:z1-z0,fx=ux?(ux<0?x0:x1):cx,fz=uz?(uz<0?z0:z1):cz,ry=Math.atan2(ux,uz),front=far<n.hw+.6;

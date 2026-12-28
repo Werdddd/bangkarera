@@ -56,7 +56,7 @@ DRAIN = """() => {
     let low = 9; for (let i = 0; i < 300; i++) { const b = B.s.b; b.x = x; b.z = z; b.vx = b.vz = 0; b.lap = lap; B.step(1 / 60); low = Math.min(low, B.s.level); }
     out[name] = low; };
   const r = B.ROOFS, j = B.JEEPS[2];
-  run('roofs', ...r.at((r.lo + r.hi) / 2), 2); run('jeepney', j[0], j[1], 3); run('street', 0, 0, 2); return out;
+  run('roofs', ...r.at((r.lo + r.hi) / 2), 2); run('jeepney', j[0], j[1], 3); run('street', 0, B.MAP.start, 2); return out;
 }"""
 
 with sync_playwright() as p:

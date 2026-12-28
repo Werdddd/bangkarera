@@ -15,7 +15,7 @@ export function pilot(o){                                        // steers a riv
   const ahead=d=>{let i=n.i,l=-Math.hypot(n.x-P[i][0],n.z-P[i][1]);for(;;){const a=P[i%N],c=P[(i+1)%N],e=Math.hypot(c[0]-a[0],c[1]-a[1])||.01;if(l+e>=d){const t=(d-l)/e;return{x:lerp(a[0],c[0],t),z:lerp(a[1],c[1],t),tx:(c[0]-a[0])/e,tz:(c[1]-a[1])/e}}l+=e;i++}};
   const q=ahead(5+sp*.2),far=ahead(7+sp*.55);let off=o.lane||0,go=1;
   if(n.tx*far.tx+n.tz*far.tz<.8){off*=.3;if(sp>17)go=.6}
-  if(STATION&&o.eager&&ready()&&!byItself()){const p=STATION.place(o.x,o.z),e=STATION.place(...STATION.ring).l-p.l;if(e>-1&&e<32&&Math.abs(p.o)<8)off=STATION.lane}   // this one wants the pumps
+  if(STATION&&o.eager&&o.lap>=state.b.lap&&ready()&&!byItself()){const p=STATION.place(o.x,o.z),e=STATION.place(...STATION.ring).l-p.l;if(e>-1&&e<32&&Math.abs(p.o)<8)off=STATION.lane}   // this one wants the pumps
   if(state.level<JEEP_CLEAR)for(const[x,z]of JEEPS){const e=-(x-o.x)*Math.sin(o.a)-(z-o.z)*Math.cos(o.a);
     if(e>-3&&e<24&&Math.hypot(x-o.x,z-o.z)<25){const m=nearest(PATHS[0],x,z),side=(x-m.x)*-m.tz+(z-m.z)*m.tx;off=side>0?-2.4:2.4}}
   let tx=q.x-q.tz*off-o.x,tz=q.z+q.tx*off-o.z;

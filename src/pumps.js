@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import {PUMP,TUNE,ROOFS_OPEN,JEEP_CLEAR} from './config.js';
 import {clamp} from './utils.js';
 import {state,rivals} from './state.js';
-import {MAP,ROOFS,inside} from './map.js';
-import {PATHS,nearest,arc,along} from './track.js';
+import {MAP,ROOFS,BRIDGE,inside} from './map.js';
+import {PATHS,nearest,arc,along,FIN,LEN} from './track.js';
 import {scene,uni} from './scene.js';
 import {JEEPS} from './town.js';
 import {puff,burst} from './particles.js';
@@ -14,12 +14,13 @@ import {SET} from './settings.js';
 import {duel} from './ghost.js';
 
 /* ---------- the Bombastik pumping station: lowers the water for a while and sends a stream along the street ---------- */
-// The building is LANDMARKS.pump. A map has one if maps.json gives it a `pump`: at is the middle of its front, turn as for landmarks.
+// The building is LANDMARKS.pump. A map has one if maps.json gives it a `pump`: at is the middle of its front, turn as for landmarks,
+// clear the ground it needs; before and reach replace the ones in PUMP. ahead: the bridge comes after the station in a lap, not before it.
 // l is the distance past the outlet along the track, o the distance from the middle of the street towards the station.
 export const STATION=MAP.pump?(()=>{
-  const{at,turn}=MAP.pump,r=turn*Math.PI/180,world=(x,z)=>[at[0]+x*Math.cos(r)+z*Math.sin(r),at[1]-x*Math.sin(r)+z*Math.cos(r)],mouth=world(3.3,.2);
-  const n=nearest(PATHS[0],...mouth),side=Math.sign((mouth[0]-n.x)*-n.tz+(mouth[1]-n.z)*n.tx),q=along(arc(n)-PUMP.before);
-  return{mouth,turn:r,side,n,lane:-side*PUMP.lane,ring:[q.x+q.tz*side*PUMP.lane,q.z-q.tx*side*PUMP.lane],a:Math.atan2(q.tx,q.tz),mid:[at[0],at[1]],
+  const{at,turn,before=PUMP.before,reach=PUMP.reach}=MAP.pump,r=turn*Math.PI/180,world=(x,z)=>[at[0]+x*Math.cos(r)+z*Math.sin(r),at[1]-x*Math.sin(r)+z*Math.cos(r)],mouth=world(3.3,.2);
+  const n=nearest(PATHS[0],...mouth),side=Math.sign((mouth[0]-n.x)*-n.tz+(mouth[1]-n.z)*n.tx),q=along(arc(n)-before),rel=s=>((s-FIN)%LEN+LEN)%LEN,[bx,bz]=BRIDGE.line;
+  return{before,reach,ahead:rel(arc(n))<rel(arc(nearest(PATHS[0],bx,bz))),mouth,turn:r,side,n,lane:-side*PUMP.lane,ring:[q.x+q.tz*side*PUMP.lane,q.z-q.tx*side*PUMP.lane],a:Math.atan2(q.tx,q.tz),mid:[at[0],at[1]],
     place(x,z){const dx=x-n.x,dz=z-n.z;return{l:dx*n.tx+dz*n.tz,o:(-dx*n.tz+dz*n.tx)*side}}}})():null;
 
 // Alone against the clock, or in a challenge, the pumps start by themselves when you get there. That keeps times fair
@@ -37,23 +38,23 @@ export function lowest(){let y=0;for(const o of[state.b,...rivals()]){
 
 function start(o){
   const more=state.pump>0;state.pump=PUMP.time;o.burst=1.2;if(o===state.b)gain(.5);state.pumped=state.b.lap;state.streamed=0;tone(55,150,1.4,'sawtooth',.16);tone(880,880,.12,'square',.1);tone(1175,1175,.3,'square',.1,.14);
-  say(more?'Bombastik, tuloy!':'Bombastik, on!',more?(o===state.b||byItself()?'The':o.name+' kept the')+' pumps '+(o===state.b||byItself()?'keep running':'running')+': low bridge stays open':(o===state.b||byItself()?'Water':o.name+' started it. Water')+' going down: '+(state.b.lap===2?'rooftops will close':'low bridge will open'),3);
+  say(more?'Bombastik, tuloy!':'Bombastik, on!',more?(o===state.b||byItself()?'The':o.name+' kept the')+' pumps '+(o===state.b||byItself()?'keep running':'running')+(STATION.ahead?': low bridge stays open':': ride the stream!'):(o===state.b||byItself()?'Water':o.name+' started it. Water')+' going down: '+(state.b.lap===2?'rooftops will close':STATION.ahead?'low bridge will open':'watch out for jeepneys'),3);
   for(const v of rivals()){const p=STATION.place(v.x,v.z);if((v.gate===1||v.gate===2)&&p.l>-45&&p.l<20&&Math.abs(p.o)<8)choose(v)}}   // rivals close by think again about their route
 export function movePumps(dt){                                    // before the boats move
   if(!STATION)return;if(state.b.lap<2)state.pumped=0;
   if(ready()){const[x,z]=STATION.ring;
-    if(byItself()){const p=STATION.place(state.b.x,state.b.z);if(Math.abs(p.l+PUMP.before)<3&&Math.abs(p.o)<TUNE.halfWidth)start(state.b)}
-    else for(const o of[state.b,...rivals()])if((o===state.b||o.eager)&&(o.x-x)**2+(o.z-z)**2<(PUMP.ring+(o===state.b?.6:0))**2){burst(x,z,16);start(o);break}}
+    if(byItself()){const p=STATION.place(state.b.x,state.b.z);if(Math.abs(p.l+STATION.before)<3&&Math.abs(p.o)<TUNE.halfWidth)start(state.b)}
+    else for(const o of[state.b,...rivals()])if((o===state.b||(o.eager&&o.lap>=state.b.lap))&&(o.x-x)**2+(o.z-z)**2<(PUMP.ring+(o===state.b?.6:0))**2){burst(x,z,16);start(o);break}}
   const was=state.pump;state.pump=Math.max(0,was-dt);if(was>0&&!state.pump&&state.mode==='race')pop('Tumataas ulit!');
   state.flow+=clamp((state.pump>0?1:0)-state.flow,-dt*.8,dt*1.2);if(state.flow<=0)return;
   const{n,side}=STATION,sx=-n.tz*side,sz=n.tx*side;                // s: towards the station
   for(const o of[state.b,...rivals()]){const{l,o:s}=STATION.place(o.x,o.z);if(s<-1||s>8)continue;
     if(Math.abs(l)<2.6&&s>.8){const k=PUMP.shove*state.flow*dt;o.vx-=sx*k;o.vz-=sz*k;if(Math.random()<.4)burst(o.x,o.z,4)}         // under the outlet: pushed off your line
-    else if(l>0&&l<PUMP.reach&&-Math.sin(o.a)*n.tx-Math.cos(o.a)*n.tz>.3){const k=PUMP.push*state.flow*clamp((PUMP.reach-l)/8,0,1)*clamp((s+1)/2,0,1)*dt;o.vx+=n.tx*k;o.vz+=n.tz*k;   // the stream
+    else if(l>0&&l<STATION.reach&&-Math.sin(o.a)*n.tx-Math.cos(o.a)*n.tz>.3){const k=PUMP.push*state.flow*clamp((STATION.reach-l)/8,0,1)*clamp((s+1)/2,0,1)*dt;o.vx+=n.tx*k;o.vz+=n.tz*k;   // the stream
       if(o===state.b&&state.mode==='race'){const t=state.streamed;state.streamed+=dt;if(t<.3&&state.streamed>=.3){pop('Sakay sa agos!');tone(330,990,.5)}}}}
   if(Math.hypot(state.b.x-n.x,state.b.z-n.z)<75){const R=Math.random,f=state.flow;
     for(let i=0;i<2;i++)if(R()<f){const o=2.6+R()*2.2,l=(R()-.5)*3;puff(n.x+n.tx*l+sx*o,state.level+.3,n.z+n.tz*l+sz*o,n.tx*3+(R()-.5)*5,2+R()*3.5,n.tz*3+(R()-.5)*5,.8+R()*.8,.7,0)}                  // splash
-    if(R()<f*.8){const o=1+R()*4.5,l=R()*(PUMP.reach-6);puff(n.x+n.tx*l+sx*o,0,n.z+n.tz*l+sz*o,n.tx*11,0,n.tz*11,.7+R()*.5,1,1)}}}                                             // foam running along the street
+    if(R()<f*.8){const o=1+R()*4.5,l=R()*(STATION.reach-6);puff(n.x+n.tx*l+sx*o,0,n.z+n.tz*l+sz*o,n.tx*11,0,n.tz*11,.7+R()*.5,1,1)}}}                                             // foam running along the street
 
 /* what you see: the falling water, the ring that starts the pumps and a lamp on the station */
 let fall,ring,lamp;
