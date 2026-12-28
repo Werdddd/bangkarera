@@ -9,6 +9,8 @@ const STEEL=['#f0ede2','#3a4146','#2f5f58','#6b3a30','#35506e','#c9b98a'],CLOTH=
 const NEW=[['#ece9e1','#4a4d50'],['#d9d6ce','#7a5a40'],['#f1ede2','#8a8f92'],['#c9c5bb','#3c3f42'],['#e9dfcb','#6d4f3a'],['#8e9396','#e9e6de'],['#dfe4e4','#35506e'],['#e6d3b8','#5a4a40']];   // modern houses: wall and accent
 const FL=3.1;
 
+// the glass of a window. Six in ten light up at dusk, chosen from where the window is
+const glow=(m,x,y)=>{const h=Math.abs(Math.sin((m.o[0]+x)*12.9898+(m.o[2]+y)*78.233)*43758.5)%1;return h<.6?2.1+h*.5:2};
 export function house(m,W,D,h,front){                               // returns places on the roof where people can stand, and walls where a shop sign fits
   let s=Math.abs(Math.round(m.o[0]*7919+m.o[2]*104729+W*331))%2147483646+1;   // its own random numbers, so a change here does not move anything else
   const r=()=>(s=s*16807%2147483647)/2147483647,rr=(a,b)=>a+(b-a)*r(),pick=a=>a[r()*a.length|0],yes=p=>r()<p,out={stand:[],signs:[]};
@@ -23,10 +25,10 @@ export function house(m,W,D,h,front){                               // returns p
     for(let i=0;i<9;i++){const a=rr(0,6.28),l=rr(.22,.5)*k,q=.07*k,c=Math.cos(a),n=Math.sin(a),t=rr(.25,.9),Y=y+.18*k;m.quad([x,Y,z],[x+c*l*.5*t-n*q,Y+l*.7,z+n*l*.5*t+c*q],[x+c*l*t,Y+l*rr(.75,1.1),z+n*l*t],[x+c*l*.5*t+n*q,Y+l*.7,z+n*l*.5*t-c*q],pick(['#5d8a3f','#7a9f4a','#4c7538','#8fae58']),rr(.8,1.2))}m.mat(3)}
   function washing(x,y,z,w){let a=x-w/2;rail(x,y,z,w,.02,'#3a3a38');while(a<x+w/2-.25){const k=rr(.3,.62),l=rr(.45,1),c=pick(CLOTH);if(a+k>x+w/2)break;m.quad([a,y,z],[a+k,y,z],[a+k*.97,y-l,z+rr(-.04,.08)],[a+.02,y-l*rr(.92,1),z+rr(-.04,.08)],c);if(yes(.35))m.quad([a-.12,y,z],[a+k+.12,y,z],[a+k+.14,y-.26,z+.01],[a-.14,y-.26,z+.01],c,.95);a+=k+rr(.06,.22)}}
   function window(x,y,z,w,hh,kind,steel){                           // y: bottom edge
-    m.mat(3).box(x,y-.09,z+.04,w+.2,.09,.16,'#b8b2a4').mat(2).quad([x-w/2,y,z+.02],[x+w/2,y,z+.02],[x+w/2,y+hh,z+.02],[x-w/2,y+hh,z+.02],pick(GLASS)).mat(3);
+    m.mat(3).box(x,y-.09,z+.04,w+.2,.09,.16,'#b8b2a4').mat(glow(m,x,y)).quad([x-w/2,y,z+.02],[x+w/2,y,z+.02],[x+w/2,y+hh,z+.02],[x-w/2,y+hh,z+.02],pick(GLASS)).mat(3);
     const fr=kind==='wood'?'#5c4632':kind==='slide'?'#d6d8d4':'#8b8578';for(const e of[-1,1])bar(x+e*w/2,y,z+.05,.07,hh,fr);rail(x,y+hh-.03,z+.085,w+.07,.07,fr);
     if(yes(.45)){const c=pick(CLOTH),k=w*rr(.25,.5),e=yes(.5)?-1:1;m.quad([x+e*(w/2-.05),y+.02,z+.03],[x+e*(w/2-k),y+.02,z+.03],[x+e*(w/2-k*.8),y+hh-.04,z+.03],[x+e*(w/2-.05),y+hh-.04,z+.03],c,.62)}   // curtain
-    if(kind==='jal'){for(let i=0;i<7;i++){const b=y+.05+i*(hh-.08)/7;m.mat(2).quad([x-w/2+.04,b,z+.1],[x+w/2-.04,b,z+.1],[x+w/2-.04,b+hh/7*.86,z+.04],[x-w/2+.04,b+hh/7*.86,z+.04],i%3?'#5d7a78':'#7e9692')}m.mat(3);bar(x,y,z+.1,.05,hh,fr)}
+    if(kind==='jal'){for(let i=0;i<7;i++){const b=y+.05+i*(hh-.08)/7;m.mat(glow(m,x,y)).quad([x-w/2+.04,b,z+.1],[x+w/2-.04,b,z+.1],[x+w/2-.04,b+hh/7*.86,z+.04],[x-w/2+.04,b+hh/7*.86,z+.04],i%3?'#5d7a78':'#7e9692')}m.mat(3);bar(x,y,z+.1,.05,hh,fr)}
     else if(kind==='slide'){bar(x,y,z+.06,.06,hh,fr);if(w>1.5)for(const e of[-1,1])bar(x+e*w/4,y,z+.05,.035,hh,fr);rail(x,y+hh*.72,z+.075,w,.045,fr)}
     else if(kind==='wood')for(const e of[-1,1]){const a=e*w/2,q=rr(.3,.62);m.mat(6).quad([x+a,y,z+.06],[x+a+e*w*.34,y,z+q],[x+a+e*w*.34,y+hh,z+q],[x+a,y+hh,z+.06],pick(TIMBER)).mat(3)}
     if(steel&&kind!=='wood'){                                       // window grille: flat, or a cage people use as a shelf
@@ -79,7 +81,7 @@ export function house(m,W,D,h,front){                               // returns p
     m.mat(4).box(cx,0,.04,w,.7,.1,'#8f8b82').mat(3).box(wx,.05,.08,Math.max(1.4,ww),2.45,.08,'#35393b');for(let j=1;j<8;j++)rail(wx,j*.3,.13,Math.max(1.4,ww),.04,'#5a6063');
     const porch=yes(.45)?1+(r()*(floors-1)|0):0;
     for(let y=1;y<floors;y++){const b=y*FL,p=y===porch,hh=p?2.15:1.55,Y=p?b+.12:b+.8,z=.03;
-      m.mat(2).quad([wx-ww/2,Y,z],[wx+ww/2,Y,z],[wx+ww/2,Y+hh,z],[wx-ww/2,Y+hh,z],pick(['#24343a','#2a4258','#2b3a40'])).mat(3);
+      m.mat(glow(m,wx,Y)).quad([wx-ww/2,Y,z],[wx+ww/2,Y,z],[wx+ww/2,Y+hh,z],[wx-ww/2,Y+hh,z],pick(['#24343a','#2a4258','#2b3a40'])).mat(3);
       const n=Math.max(2,Math.round(ww/.85));for(let i=0;i<=n;i++)bar(wx-ww/2+i*ww/n,Y,z+.04,.055,hh,frame);for(const t of[0,1])rail(wx,Y+t*(hh-.06),z+.07,ww+.06,.06,frame);
       if(yes(.6)){const c=pick(['#e8e2d2','#cfc6b4','#b7bfc2','#d8c9a8']),e=yes(.5)?1:-1;m.quad([wx+e*(ww/2-.05),Y+.05,z+.01],[wx+e*ww*.2,Y+.05,z+.01],[wx+e*ww*.2,Y+hh-.05,z+.01],[wx+e*(ww/2-.05),Y+hh-.05,z+.01],c,.7)}
       m.mat(7).box(wx,Y+hh+.12,out0/2+.1,ww+.3,.12,out0+.2,wall).mat(3);                        // thin ledge above the window
@@ -92,7 +94,7 @@ export function house(m,W,D,h,front){                               // returns p
       out.stand.push([cx,H+.18,-.95,Math.max(0,w/2-.75)]);if(d>4.6)m.mat(7).box(cx-side*w*.2,H+.18,-d+1.4,Math.min(2.4,w*.55),2.2,2.2,wall).mat(3);if(d>4.6&&w>3.4)tank(cx+side*(w/2-.8),H+.18,-d+1.1);if(yes(.5))for(const e of[-1,1])plant(cx+e*(w/2-.35),H+.18,-.4,1.2)}
     else{m.box(cx,H+.18,-d/2,w,.4,d,wall).mat(3)}}
   function window2(x,y,z,e,fr='#7d786c'){                                        // a simple window on a side wall
-    const P=(a,Y,o)=>[x+e*o,Y,z-e*a];m.mat(2).quad(P(-.55,y,.03),P(.55,y,.03),P(.55,y+1.1,.03),P(-.55,y+1.1,.03),pick(GLASS)).mat(3);
+    const P=(a,Y,o)=>[x+e*o,Y,z-e*a];m.mat(glow(m,x,y)).quad(P(-.55,y,.03),P(.55,y,.03),P(.55,y+1.1,.03),P(-.55,y+1.1,.03),pick(GLASS)).mat(3);
     for(const a of[-.6,-.3,0,.3,.55])m.quad(P(a,y-.03,.07),P(a+.05,y-.03,.07),P(a+.05,y+1.12,.07),P(a,y+1.12,.07),fr);for(const Y of[-.09,1.1])m.quad(P(-.66,y+Y,.08),P(.66,y+Y,.08),P(.66,y+Y+.09,.08),P(-.66,y+Y+.09,.08),'#b0aa9c')}
   function ground(cx,w,shop,steel,low){                             // mostly under water, so it stays simple
     const n=w>3.4?2:1,flip=yes(.5);

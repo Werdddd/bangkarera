@@ -12,13 +12,17 @@ import {boat,sizeTag,lean} from './boats.js';
 import {drawGhost} from './ghost.js';
 import {drums,lilies,fish} from './floaters.js';
 import {broomGeo,payongGeo,videokeGeo,boxes,slicks,throws} from './powerups.js';
-import {NP,pv,pp,pa,pGeo} from './particles.js';
+import {drawSpray} from './particles.js';
+import {drawWake} from './wake.js';
 import {BRIDGE,MIDX,MIDZ} from './map.js';
 import {SET} from './settings.js';
 import {hum} from './sound.js';
 import {music} from './music.js';
 import {mirror} from './mirror.js';
+import {weather} from './storm.js';
 import {drawPumps,pumpNoise} from './pumps.js';
+import {drawParty} from './party.js';
+import {drawHazards} from './hazards.js';
 import {drawArrows} from './arrows.js';
 
 /* ---------- camera and drawing ---------- */
@@ -43,14 +47,13 @@ export function draw(dt){
   const w=state.blast;ring.visible=!!w;if(w){const r=Math.min(w.t*30,POWER.loud+2);ring.scale.set(r,1,r);ring.position.set(w.x,state.level+.7,w.z);ring.material.opacity=.75*clamp(1-w.t*30/(POWER.loud+4),0,1)}
   // a brownout darkens your whole view
   const dark=state.b.dim>0?.3:RIVALS.some(v=>v.dim>POWER.dim-.5)?.6:1;renderer.toneMappingExposure=lerp(renderer.toneMappingExposure,1.05*dark*(state.b.dim>0&&Math.sin(state.T*37)>.93?1.7:1),Math.min(1,9*dt));
-  const away=state.solo||state.mode==='garage';for(const v of RIVALS){v.mesh.visible=!away;if(away)v.tag.visible=false}
-  drawGhost();drawPumps();drawArrows();
+  const show=!!state.stage,away=state.solo||state.mode==='garage'||show;boat.visible=!show;for(const v of RIVALS){v.mesh.visible=!away;if(away)v.tag.visible=false}
+  weather(dt);drawGhost();drawPumps();drawArrows();drawHazards();drawParty();
   for(const d of drums)d.o.visible=state.mode!=='garage',d.o.position.set(d.x,state.level+waveY(d.x,d.z,state.T)+.12,d.z),d.o.rotation.set(Math.sin(state.T*1.3+d.X)*.15,0,Math.cos(state.T*1.1+d.Z)*.15);
   for(const q of lilies)q.o.visible=!(q.off>0),q.o.position.set(q.x,state.level+waveY(q.x,q.z,state.T)-.02,q.z);
   for(const q of fish){q.o.visible=q.off<=0;q.o.position.set(q.x,state.level+1.15+Math.sin(state.T*2.5+q.x)*.2,q.z);q.o.rotation.y=state.T*1.6+q.z}
   let fans=0;for(const p of crowd){const far=Math.hypot(p.position.x-state.b.x,p.position.z-state.b.z),near=far<40;fans=Math.max(fans,1-far/40);p.position.y=p.userData.y+(near?Math.abs(Math.sin(state.T*p.userData.f+p.userData.o))*.22:0)}
-  for(let i=0;i<NP;i++){const p=pv[i],k=Math.max(0,p.life/p.max);pp[i*3]=p.x;pp[i*3+1]=k?p.y:-50;pp[i*3+2]=p.z;pa[i*3]=p.s*(p.flat?1+(1-k)*1.8:1);pa[i*3+1]=k*(p.flat?.5:.85);pa[i*3+2]=p.tint||0}
-  pGeo.attributes.position.needsUpdate=pGeo.attributes.k.needsUpdate=true;
+  drawSpray();drawWake();
   const tall=cam.aspect<.8,sp=Math.hypot(state.b.vx,state.b.vz),rush=clamp((sp-17)/16,0,1);
   pull=lerp(pull,state.b.on?2.4:0,Math.min(1,5*dt));const dist=(tall?9:7.4)+pull,hi=(tall?4.1:3.2)+pull*.12;
   camA=state.snap?state.b.a:camA+wrap(state.b.a-camA)*(1-Math.exp(-5.5*dt));
@@ -60,6 +63,7 @@ export function draw(dt){
   cp.set(cx,state.level+(under?1.75:hi)+surgeY(cx,cz)*.8,cz);cam.position.lerp(cp,state.snap?1:1-Math.exp(-9*dt));
   look.set(state.b.x-Math.sin(state.b.a)*5,state.level+(state.mode==='race'||state.mode==='count'?1.5:tall?.9:1.6),state.b.z-Math.cos(state.b.a)*5);cam.lookAt(look);
   if(state.view)closeUp(state.view);else if(cam.view?.enabled)cam.clearViewOffset();
+  state.stage?.(cam);
   if(state.shake&&!calm&&SET.shake)cam.position.x+=(Math.random()-.5)*state.shake*.35,cam.position.y+=(Math.random()-.5)*state.shake*.35;
   const fv=(tall?74:62)+(calm?0:rush*8+(state.b.on?8:0));if(!state.view)cam.fov=lerp(cam.fov,fv,Math.min(1,4*dt));
   const so=calm||state.mode!=='race'?0:clamp((sp-23)/12,0,1)*.55;streak.visible=so>.02;streak.material.opacity=so;
@@ -67,9 +71,9 @@ export function draw(dt){
       const x=Math.cos(q.a)*q.r*2.6*kx,y=Math.sin(q.a)*q.r*2.6;sl.set([x,y,q.z,x,y,q.z-1.2-so*3],i*6)}sGeo.attributes.position.needsUpdate=true}
   cam.updateProjectionMatrix();state.snap=false;
   sky.position.copy(cam.position);water.position.set(MIDX,state.level,MIDZ);
-  [state.b,...RIVALS].forEach((o,i)=>uni.uB.value[i].set(away&&i?1e5:o.x,o.z,Math.sin(o.a),Math.cos(o.a)));mirror();
+  [state.b,...RIVALS].forEach((o,i)=>uni.uB.value[i].set(show||(away&&i)?1e5:o.x,o.z,Math.sin(o.a),Math.cos(o.a)));mirror();
   renderer.render(scene,cam);
-  hum(dt,sp,rush,fans,pumpNoise());music();
+  hum(dt,show?0:sp,rush,fans,pumpNoise(),uni.uW.value.w);music();
 }
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Turning around your boat. view: angle from the bow, height, distance, and the point to look at (height, distance behind the middle)

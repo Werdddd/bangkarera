@@ -9,13 +9,15 @@ import {ORD,place} from './standings.js';
 import {SET} from './settings.js';
 import {reel} from './reel.js';
 import {gap,ghostAt,duel} from './ghost.js';
-import {STATION,ready} from './pumps.js';
+import {hazards} from './hazards.js';
+import {STATION} from './station.js';
+import {ready} from './pumps.js';
 
 /* ---------- HUD ---------- */
 const mg=$('map').getContext('2d'),SC=Math.min(192/(BOX[2]-BOX[0]),198/(BOX[3]-BOX[1])),mx=x=>108+(x-MIDX)*SC,mz=z=>112+(z-MIDZ)*SC,marks=[...document.querySelectorAll('#tide span')];
 export function hud(){
   reel();
-  $('hud').classList.toggle('quiet',state.mode==='intro');
+  $('hud').classList.toggle('quiet',state.mode==='intro'||state.mode==='done');
   $('splash').style.opacity=clamp(state.b.blind*1.4,0,.86);$('splash').style.transform=`translateY(${(POWER.blind-state.b.blind)*3}%)`;
   $('place').textContent=state.solo?'':ORD[place()-1];$('boostbar').classList.toggle('hot',state.drift>FUN.driftMin||state.b.burst>0);
   $('lap').textContent=SET.kind==='practice'?state.b.lap:Math.min(state.b.lap,3)+'/3';$('time').textContent=fmt(state.time);
@@ -29,6 +31,7 @@ export function hud(){
   CUTS.forEach((c,i)=>P(PATHS[i+1].pts.slice(4,-4),7,(c.kind==='bridge'?state.bA:state.bB)?'#35c486':'#d8392b'));
   g.fillStyle='#c0762f';for(const q of boxes)if(q.off<=0&&state.boxes)g.fillRect(mx(q.x)-2.5,mz(q.z)-2.5,5,5);
   if(STATION){const x=mx(STATION.mid[0]),z=mz(STATION.mid[1]),on=state.pump>0||(ready()&&state.T%1<.6);g.fillStyle=on?'#3dff9a':'#1d7a56';g.fillRect(x-8,z-8,16,16);g.lineWidth=3;g.strokeStyle='#fff';g.strokeRect(x-8,z-8,16,16)}
+  for(const q of hazards)if(q.up>.3){g.beginPath();g.arc(mx(q.x),mz(q.z),q.kind==='ref'?4:6,0,7);g.fillStyle='#ff8a1f';g.fill();g.lineWidth=2;g.strokeStyle='#0b1638';g.stroke()}
   const h=ghostAt();if(h){g.beginPath();g.arc(mx(h.x),mz(h.z),6,0,7);g.fillStyle='#bdf1f4b0';g.fill();g.lineWidth=2.5;g.strokeStyle='#0b1638';g.stroke()}
   for(const v of rivals()){g.beginPath();g.arc(mx(v.x),mz(v.z),6.5,0,7);g.fillStyle=v.hull;g.fill();g.lineWidth=2.5;g.strokeStyle='#fff';g.stroke()}
   g.beginPath();g.arc(mx(state.b.x),mz(state.b.z),10,0,7);g.fillStyle='#d8392b';g.fill();g.lineWidth=4;g.strokeStyle='#fff';g.stroke()}

@@ -4,9 +4,8 @@ import {clamp} from './utils.js';
 import {state,input,rivals} from './state.js';
 import {hug} from './track.js';
 import {uni} from './scene.js';
-import {waveY} from './waves.js';
 import {drums,fish} from './floaters.js';
-import {burst,pv} from './particles.js';
+import {burst,moveSpray} from './particles.js';
 import {tone} from './sound.js';
 import {say,pop,gain} from './messages.js';
 import {boards,countIn} from './race.js';
@@ -17,6 +16,7 @@ import {SET,PACE} from './settings.js';
 import {pilot} from './pilot.js';
 import {moveSurge} from './surge.js';
 import {drive,bump} from './physics.js';
+import {moveHazards} from './hazards.js';
 import {movePumps,target,lowest} from './pumps.js';
 
 /* ---------- one tick of the simulation ---------- */
@@ -27,7 +27,7 @@ export function step(dt){
     if(n!==c){if(n>0){say(String(n),'',1);tone(330,330,.18)}else{state.mode='race';say('Go!','',.8);tone(660,660,.4)}}}
   const racing=state.mode==='race',auto=state.mode==='menu'||state.mode==='done',hold=['count','garage','intro'].includes(state.mode);
   if(racing||state.mode==='done')state.time+=dt;
-  moveSurge(dt);movePumps(dt);
+  moveSurge(dt);movePumps(dt);moveHazards(dt);
 
   // you
   const both=input.l&&input.r,back=!auto&&(input.back||both),ap=auto&&pilot(state.b),steer=auto?ap.steer:both?0:input.l-input.r;
@@ -57,5 +57,5 @@ export function step(dt){
   if(racing){state.wrong=(-Math.sin(state.b.a)*n.tx-Math.cos(state.b.a)*n.tz<-.5&&n.d<5&&sp>4)?state.wrong+dt:0;if(state.wrong>1.2)say('Wrong way','Turn the boat around',.4)}
   if(state.msgT>0&&(state.msgT-=dt)<=0)$('msg').style.opacity=0;
   state.shake=Math.max(0,state.shake-dt*2.2);
-  for(const p of pv)if(p.life>0){p.life-=dt;p.x+=p.vx*dt;p.z+=p.vz*dt;if(p.flat)p.y=state.level+waveY(p.x,p.z,state.T)+.24;else{p.vy-=12*dt;p.y+=p.vy*dt}}
+  moveSpray(dt);
 }

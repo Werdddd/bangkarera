@@ -7,7 +7,7 @@ import {SURGE,WAVES,f} from './waves.js';
 export class Mesher{
   constructor(){this.p=[];this.c=[];this.k=[];this.m=3;this.at(0,0,0,0)}
   at(x,y,z,r){this.o=[x,y,z,Math.cos(r),Math.sin(r)];return this}
-  mat(m){this.m=m;return this}                                   // surface: 0 wall, 1 roof sheet, 2 glass, 3 plain, 4 bare hollow blocks, 5 leaves, 6 boards, 7 new smooth wall
+  mat(m){this.m=m;return this}                                   // surface: 0 wall, 1 roof sheet, 2 glass (2.1 to 2.4: a window that lights up at dusk), 3 plain, 4 bare hollow blocks, 5 leaves, 6 boards, 7 new smooth wall
   v(a){this.k.push(this.m);const[x,y,z,c,s]=this.o;this.p.push(x+a[0]*c+a[2]*s,y+a[1],z-a[0]*s+a[2]*c)}
   tri(a,b,c,col,k=1){const q=Mesher.col(col);for(const v of[a,b,c]){this.v(v);this.c.push(q.r*k,q.g*k,q.b*k)}return this}
   quad(a,b,c,d,col,k){return this.tri(a,b,c,col,k).tri(a,c,d,col,k)}
@@ -35,9 +35,9 @@ Mesher.m={};
 export const plain=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
 // Town material: weathering for each surface, and a wet band and foam line that follow the water level.
 export const townMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,shadowSide:THREE.DoubleSide});
-townMat.onBeforeCompile=s=>{for(const k of['uL','uT','uS','uA','uN','uF'])s.uniforms[k]=uni[k];s.uniforms.uSun={value:SUN};
+townMat.onBeforeCompile=s=>{for(const k of['uL','uT','uS','uA','uN','uF','uW'])s.uniforms[k]=uni[k];s.uniforms.uSun={value:SUN};
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aM;varying float vM;varying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;vM=aM;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vW;varying float vM;uniform float uL,uT,uA,uF;uniform vec4 uS;uniform vec3 uSun;uniform sampler2D uN;${SKY}`)
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vW;varying float vM;uniform float uL,uT,uA,uF;uniform vec4 uS;uniform vec3 uSun;uniform sampler2D uN;float lamp=0.;${SKY}`)
    .replace('#include <color_fragment>',`#include <color_fragment>
     if(uF>.5&&vW.y<uL-.05)discard;
     {vec3 gn=normalize(cross(dFdx(vW),dFdy(vW))),an=abs(gn);vec2 p=an.y>.7?vW.xz:an.x>an.z?vW.zy:vW.xy;
@@ -49,7 +49,8 @@ townMat.onBeforeCompile=s=>{for(const k of['uL','uT','uS','uA','uN','uF'])s.unif
       float st=texture2D(uN,vec2(p.x*.33,p.y*.022)).g;c*=.74+.34*n1.r+.2*n3.g;c=mix(c,c*vec3(.45,.43,.38),smoothstep(.48,.78,st)*.75);}
     else if(vM<1.5){float ru=smoothstep(.5,.78,n1.r*.55+n2.g*.3+n3.r*.2);c*=.8+.35*n2.r;c=mix(c,vec3(.2,.085,.04)*(.7+.7*n3.g),ru*.85);
       vec2 sl=vec2(-gn.z,gn.x);float wv=dot(vW.xz,sl/max(length(sl),.01))*38.;c*=1.+.3*sin(wv)*(1.-smoothstep(.6,2.2,fwidth(wv)))*step(.03,length(sl));}   // rust
-    else if(vM<2.5){vec3 V=normalize(vW-cameraPosition);if(dot(V,gn)>0.)gn=-gn;c=mix(c*.5,skyAt(reflect(V,gn),uSun)*.55,.18+.7*pow(1.-abs(dot(V,gn)),3.));}
+    else if(vM<2.5){vec3 V=normalize(vW-cameraPosition);if(dot(V,gn)>0.)gn=-gn;c=mix(c*.5,skyAt(reflect(V,gn),uSun)*.55,.18+.7*pow(1.-abs(dot(V,gn)),3.));
+      if(vM>2.05)lamp=smoothstep(0.,.2,uW.y-.15-(vM-2.1)*2.)*(.55+.6*n1.g);}                               // somebody is home: lights go on one by one at dusk
     else if(vM<3.5)c*=.82+.3*n2.r;
     else if(vM>6.5){c*=.9+.12*n1.r+.06*n3.g;float st=texture2D(uN,vec2(p.x*.33,p.y*.022)).g;c=mix(c,c*vec3(.72,.7,.66),smoothstep(.55,.85,st)*.5);}   // a newer wall, only a little dirty
     else if(vM>5.5){float b=p.y*5.5,id=fract(sin(floor(b)*78.2+floor(p.x*.4+floor(b)*.37)*12.9)*43758.5),e=abs(fract(b)-.5);                     // boards, each a little different
@@ -59,4 +60,5 @@ townMat.onBeforeCompile=s=>{for(const k of['uL','uT','uS','uA','uN','uF'])s.unif
     diffuseColor.rgb=c;}
     ${SURGE('vW.xz','sh')}float hh=vW.y-uL-sh${WAVES.map(([a,b,k,o,A])=>`-${f(A)}*sin((${f(a)}*vW.x+${f(b)}*vW.z)*${f(k)}+${f(o)}*uT)`).join('')};
     diffuseColor.rgb*=mix(vec3(.36,.36,.3),vec3(1.),smoothstep(.2,.7,hh+.25*texture2D(uN,vW.xz*.2+vW.y*.1).g));
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.6,.57,.46),smoothstep(.1,.03,abs(hh-.02))*.55);`)};
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.6,.57,.46),smoothstep(.1,.03,abs(hh-.02))*.55);diffuseColor.rgb*=1.-.22*uW.w;`)
+   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=lamp*vec3(1.25,.68,.26);')};

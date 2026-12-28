@@ -15,7 +15,7 @@ export function finish(){
   const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'),names=new THREE.CanvasTexture(c);names.colorSpace=THREE.SRGBColorSpace;names.anisotropy=8;
   const own={uP:{value:names},uD:{value:new THREE.Vector4(-1.2,.3,.8,.12)},uLean:{value:new THREE.Vector2()}};
   const mat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.7,metalness:0});
-  mat.onBeforeCompile=s=>{Object.assign(s.uniforms,own,{uN:uni.uN,uL:uni.uL,uF:uni.uF,uSun:{value:SUN}});
+  mat.onBeforeCompile=s=>{Object.assign(s.uniforms,own,{uN:uni.uN,uL:uni.uL,uF:uni.uF,uW:uni.uW,uSun:{value:SUN}});
     s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
       attribute float aM,aW;varying float vM;varying vec3 vO,vQ,vW;uniform vec2 uLean;
       vec3 bend(vec3 p){float a=uLean.x*aW,b=uLean.y*aW;p.xy=mat2(cos(a),sin(a),-sin(a),cos(a))*p.xy;p.yz=mat2(cos(b),sin(b),-sin(b),cos(b))*p.yz;return p;}`)

@@ -10,6 +10,6 @@ export const state={
   drift:0,skim:0,ride:0,rode:false,hitAt:-9,lastSplash:-9,blast:null,
   pump:0,pumped:0,flow:0,streamed:0,                         // pumping station: seconds left, last lap it was used, how hard the water runs, time you rode its stream
   bA:undefined,bB:undefined,                                 // is the bridge / rooftop shortcut open
-  msgT:0,snap:true,muted:false,view:null};                             // snap: jump the camera instead of easing. view: close-up camera, see camera.js
+  msgT:0,snap:true,muted:false,view:null,snapSky:true,stage:null,wet:0,pace:1};                             // snap: jump the camera instead of easing. view: close-up camera, see camera.js. stage: the podium is on. pace: speed of time
 export const input={l:0,r:0,boost:0,back:0,up:0};
 const NOBODY=[];export const rivals=()=>state.solo?NOBODY:RIVALS;   // the rivals who are really racing

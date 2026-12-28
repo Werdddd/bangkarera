@@ -30,9 +30,13 @@
 - `scene.js`, `signs.js`, `crowd.js`, `floaters.js`, `powerups.js` (models), `particles.js`: the rest of what you see.
 - `physics.js`: `drive()`, physics for every boat. `pilot.js`: rival steering. `powers.js`: power-up effects, and `ODDS`, the chances by race position. `reel.js`: the spinning picker at the top. `surge.js`: the surge wave. `race.js`: reset, laps, finish.
 - `arrows.js`: yellow arrow boards on the far wall of every corner and at shortcut exits, and bent arrows on the water before each turn. Made from `CORNERS` and `CUTS`, so a new map gets them by itself.
-- `pumps.js`: the Bombastik pumping station (`PUMP` in `config.js`, `pump` in `maps.json`, building in `landmarks.js`), one on every map. It stands after the rooftops and before the bridge comes round again, so starting it on lap 2 shuts the rooftops behind you, and the bridge ahead is open on lap 3.
+- `station.js`: `STATION`, where the pumping station stands. `pumps.js`: the Bombastik pumping station (`PUMP` in `config.js`, `pump` in `maps.json`, building in `landmarks.js`), one on every map. It stands after the rooftops and before the bridge comes round again, so starting it on lap 2 shuts the rooftops behind you, and the bridge ahead is open on lap 3.
 - `ghost.js`: records your race, replays the fastest one as a see-through boat, and works out the time gap.
 - `link.js`: packs a race into a challenge link (`#c=map.data`) and back. `duel` in `ghost.js` is the challenge being raced.
+- `storm.js`: `SKIES`, the weather of each lap (cloudy, heavy rain, dusk with lightning), rain, drops on the camera, lightning and street lamps. It writes `uW` (clouds, dusk, flash, rain), which `SKY` and every surface read. `shade.js`: turns the baked town shadow into a soft picture for the water.
+- `particles.js`: `puff()`, `burst()`, `confetti()`: spray that stretches the way it flies. `wake.js`: the foam trail behind each boat.
+- `hazards.js`: refrigerators (lap 1), a jeepney adrift (lap 2), a barge (lap 3): where they float, how they move, and `around()`, how rivals avoid them.
+- `party.js`: the finish. Slow motion (`state.pace`), the crowd on bamboo walkways, the podium (`state.stage` holds its camera), then the results card. `dancer()` in `boats.js` makes a standing rider.
 - `step.js`: one 1/60 s tick. `camera.js`: `draw()`, camera and rendering. `hud.js`, `messages.js`, `standings.js`, `input.js`: interface.
 - `sound.js`: motor, water, crowd and effects. All made in code. `music.js`: plays two song clips from `src/audio/` (beat and chorus) plus claps made in code, and picks what plays each lap.
 
@@ -46,6 +50,7 @@
 - Town shadows are drawn once at load. Anything that moves does not cast one; boats get a dark patch in the water shader (`uB`).
 - Layer 1 is for things the water does not reflect.
 - The world modules build the scene as they load, and share one seeded random sequence (`rnd` in `utils.js`). The import order at the top of `game.js` decides how the town looks. Keep it.
+- Some modules import each other. The built game and `npm run dev` load them in a different order, so code that runs while a module loads must not use values from such a loop ("Cannot access X before initialization"). `tests/simulate.py` only checks the built game: also open the dev server.
 - A module cannot reassign a variable it imported. If two modules need to write a value, put it on `state`.
 - The water can fall during a race. `lowest()` in `pumps.js` holds it up while a boat is over the low roofs or a jeepney; anything new that boats float over needs the same.
 - In Time Trial and challenges the pumps start by themselves when you reach the station, so times stay fair. The ring is only for races and Practice.
@@ -61,6 +66,12 @@
 - Connect new sounds to `bus` and music to `band`, not `master`, so the limiter and the volume settings work.
 - Challenge links store the rider and boat by their place in `RIDERS` and `HULLS`: add new ones at the end. Changing what a link holds needs a new `FORMAT` in `link.js`. Raising `V` makes old links show the broken link message.
 - The ghost is saved as `bangka-ghost`. Maps after the first add their id to both keys, and Time Trial adds `-trial` (`slot()` in `map.js`). Raise `V` in `ghost.js` when a track changes, or old ghosts drive through the new walls.
+
+- The weather is only for the eyes and ears. It must never change how boats move.
+- Hazards move by the race clock alone (`state.time`), never by chance, so Time Trial and challenges are the same for everybody. They pick their own place on each map, and `squeeze()` keeps them from pinning a boat to a wall.
+- `finish()` sets the mode and the result at once; the results card comes later, from `party.js`. Tests can call `bangka.skipParty()`.
+- Lightning must respect the Lightning flashes setting and reduced motion.
+- Slow motion uses 1/240 s steps, so it stays smooth. Races always use 1/60 s.
 
 ## Not verified
 

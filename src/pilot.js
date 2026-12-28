@@ -4,7 +4,9 @@ import {state} from './state.js';
 import {ROUTES,nearest,PATHS} from './track.js';
 import {JEEPS} from './town.js';
 import {CUTS,inside} from './map.js';
-import {STATION,ready,byItself,forecast} from './pumps.js';
+import {around} from './hazards.js';
+import {STATION} from './station.js';
+import {ready,byItself,forecast} from './pumps.js';
 
 /* ---------- rival steering and route choice ---------- */
 const isOpen=(c,l)=>c.kind==='roofs'?l>=ROOFS_OPEN:l<=BRIDGE_CLOSES;
@@ -18,6 +20,7 @@ export function pilot(o){                                        // steers a riv
   if(STATION&&o.eager&&o.lap>=state.b.lap&&ready()&&!byItself()){const p=STATION.place(o.x,o.z),e=STATION.place(...STATION.ring).l-p.l;if(e>-1&&e<32&&Math.abs(p.o)<8)off=STATION.lane}   // this one wants the pumps
   if(state.level<JEEP_CLEAR)for(const[x,z]of JEEPS){const e=-(x-o.x)*Math.sin(o.a)-(z-o.z)*Math.cos(o.a);
     if(e>-3&&e<24&&Math.hypot(x-o.x,z-o.z)<25){const m=nearest(PATHS[0],x,z),side=(x-m.x)*-m.tz+(z-m.z)*m.tx;off=side>0?-2.4:2.4}}
+  if(!o.route||n.d<9){const s=around(o);if(s!==null)off=s}                    // a refrigerator, a jeepney or a barge is in the way
   let tx=q.x-q.tz*off-o.x,tz=q.z+q.tx*off-o.z;
   if(o.style==='ram'&&state.mode==='race'&&state.T%7<3.2){const dx=state.b.x-o.x,dz=state.b.z-o.z,d=Math.hypot(dx,dz);
     if(d<11&&d>1&&(dx*-Math.sin(o.a)+dz*-Math.cos(o.a))/d>-.2){tx=dx+state.b.vx*.2;tz=dz+state.b.vz*.2;go=1.18}}

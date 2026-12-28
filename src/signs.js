@@ -20,6 +20,7 @@ const signs=[];
 const SHOPS=[['Sari-sari store','#d8392b','#fff8ea'],['Lugaw + tokwa','#ffd23f','#0d3338'],['Load dito','#2f6f8f','#fff8ea'],['Isda, sariwa!','#fff8ea','#d8392b'],['Vulcanizing','#0d3338','#ffd23f'],['Yelo for sale','#fff8ea','#2f6f8f'],['Barber shop','#3f9c98','#fff8ea'],['Halo-halo','#e58f8a','#0d3338']];
 for(let i=0;i<14&&signSpots.length;i++){const[x,z,r,w]=signSpots.splice(Math.floor(rnd()*signSpots.length),1)[0],s=sign(...SHOPS[i%8],Math.min(4.2,w-.6),1);s.position.set(x,4.05+rr(0,.3),z);s.rotation.y=r}
 const arch=sign('Bangkarera','#0d3338','#ffd23f',12.6,2.3);arch.position.set(0,10.8,START+.1);
+const back=sign('Bangkarera','#0d3338','#ffd23f',12.6,2.3);back.position.set(0,10.8,START-.1);back.rotation.y=Math.PI;   // the same from behind, for the podium
 export const sgA=sign('Shortcut','#1f8a5b','#fff',6,1.9,'Low bridge: open'),sgB=sign('Shortcut','#d8392b','#fff',6,1.9,'Rooftops: blocked');
 for(const[g,c]of[[sgA,BRIDGE],[sgB,ROOFS]]){const[x,z]=c.at(c.edge[0]-c.d*.6);g.position.set(x,9.8,z);g.rotation.y=c.flat?-c.d*Math.PI/2:c.d>0?Math.PI:0}
 // real street names, on the first pole after each corner

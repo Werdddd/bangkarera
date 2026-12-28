@@ -5,7 +5,7 @@ import {state} from './state.js';
 import {scene} from './scene.js';
 import {finish,paintNames} from './finish.js';
 import {HULLS,hull} from './hulls.js';
-import {RIDERS,rider} from './riders.js';
+import {RIDERS,rider,SOLE} from './riders.js';
 
 /* ---------- a boat with its rider: one mesh ---------- */
 export const PICK={hull:HULLS[0].id,rider:RIDERS[0].id};             // your choice, saved in this browser
@@ -26,9 +26,13 @@ export function setRide(p){                                          // rebuild 
   Object.assign(PICK,p);try{localStorage.setItem('bangka-ride',JSON.stringify(PICK))}catch(e){}
   dress(boat,PICK,fine);
   const used=[PICK.rider];for(const v of RIVALS){const who=[v.rider,'nestor','ising','nena'].find(r=>!used.includes(r));used.push(who);if(v.who!==who){v.who=who;todo.add(v)}}
-  if(todo.size&&!busy){busy=true;setTimeout(next,250)}}
+  if(todo.size&&!busy){busy=true;setTimeout(next,250)}else if(!busy)dispatchEvent(new Event('dressed'))}
+// somebody standing with both arms up, for the podium: who is null for you, or a rival
+export function dancer(who){const id=who?who.who:PICK.rider,m=new THREE.Mesh(join({g:NOTHING},rider(id,rough,who?.shirt,true)),finish()),r=RIDERS.find(v=>v.id===id);
+  paintNames(m.material.g,'','#fff',r.print);m.material.names.needsUpdate=true;m.position.set(0,-SOLE,-1.06);const g=new THREE.Group();g.add(m);g.body=m;return g}
+const NOTHING=new THREE.BufferGeometry();for(const[k,n]of[['position',3],['normal',3],['color',3],['aM',1]])NOTHING.setAttribute(k,new THREE.BufferAttribute(new Float32Array(0),n));
 // Rivals are built one at a time, so the menu and your own choice do not wait for them.
-function next(){const[v]=todo;todo.delete(v);dress(v.mesh,{hull:v.boat,rider:v.who,colors:v,shirt:v.shirt,title:v.name},rough);busy=todo.size>0;if(busy)setTimeout(next,100)}
+function next(){const[v]=todo;todo.delete(v);dress(v.mesh,{hull:v.boat,rider:v.who,colors:v,shirt:v.shirt,title:v.name},rough);busy=todo.size>0;if(busy)setTimeout(next,100);else dispatchEvent(new Event('dressed'))}
 export const lean=(m,o,dt)=>{const u=m.material.own.uLean.value,k=Math.min(1,6*dt);u.x=lerp(u.x,clamp(o.w*.16,-.3,.3),k);u.y=lerp(u.y,o.on?-.2:clamp((o.nf||0)*-.003,-.08,.05),k)};   // riders lean into turns
 export function nameTag(name){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d'),t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
   const paint=()=>{g.clearRect(0,0,256,64);g.font='34px Bungee,Impact,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=11;g.strokeStyle='#0d3338';g.strokeText(name,128,34,236);g.fillStyle='#fff';g.fillText(name,128,34,236);t.needsUpdate=true};

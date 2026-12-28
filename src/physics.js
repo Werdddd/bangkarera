@@ -14,6 +14,7 @@ import {crossed} from './race.js';
 import {choose} from './pilot.js';
 import {callSurge} from './surge.js';
 import {MAP} from './map.js';
+import {squeeze} from './hazards.js';
 
 /* ---------- boat physics, collisions and checkpoints ---------- */
 const GATES=[...MAP.gates,[0,MAP.start]];        // checkpoints, the last is the finish line
@@ -40,6 +41,7 @@ export function drive(o,steer,go,dt){                            // same physics
     if(d<R){if(d<1e-4){const ox=s.w+R-Math.abs(o.x-s.x),oz=s.d+R-Math.abs(o.z-s.z);if(ox<oz){dx=o.x>s.x?-1:1;dz=0;o.x-=dx*ox}else{dx=0;dz=o.z>s.z?-1:1;o.z-=dz*oz}}
       else{dx/=d;dz/=d;o.x-=dx*(R-d);o.z-=dz*(R-d)}
       bounce(o,dx,dz)}}
+  squeeze(o,dt);
   for(const d of drums){const dx=d.x-o.x,dz=d.z-o.z,l=Math.hypot(dx,dz);
     if(l<R+.6&&l>0){const nx=dx/l,nz=dz/l,v=(o.vx-d.vx)*nx+(o.vz-d.vz)*nz;d.x=o.x+nx*(R+.6);d.z=o.z+nz*(R+.6);
       if(v>0){d.vx+=nx*v*1.3;d.vz+=nz*v*1.3;o.vx-=nx*v*.22;o.vz-=nz*v*.22;if(v>5){burst(d.x,d.z,6);if(me&&state.mode==='race')tone(150,60,.15,'square',.12)}}}}
@@ -70,9 +72,9 @@ export function drive(o,steer,go,dt){                            // same physics
 
   // wake and spray, heavier the faster you go
   if(sp>3&&(me||Math.hypot(o.x-state.b.x,o.z-state.b.z)<45)){o.wake+=sp*dt;const gap=me?.75:1.5;while(o.wake>gap){o.wake-=gap;const hot=me&&state.drift>FUN.driftMin?1:0;
-    for(const s of[-1,1]){puff(o.x-fx*2.6+sx*s*.5,0,o.z-fz*2.6+sz*s*.5,sx*s*1.6,0,sz*s*1.6,.75,me?1.3:.9,1);
-      if(me&&(hot||Math.random()<(sp-15)/14))puff(o.x+fx*1.8+sx*s*2.1,state.level+.15,o.z+fz*1.8+sz*s*2.1,o.vx*.45+sx*s*(2+Math.random()*3),2+Math.random()*sp*.12,o.vz*.45+sz*s*(2+Math.random()*3),.34,.55,0,hot)}
-    if(o.on||Math.abs(o.w)>1.2)puff(o.x-fx*3,state.level+.3,o.z-fz*3,-fx*4+(Math.random()-.5)*4,3+Math.random()*3,-fz*4+(Math.random()-.5)*4,.45,.7,0,hot)}}
+    for(const s of[-1,1]){
+      if((me||Math.random()<.5)&&(hot||Math.random()<(sp-9)/13))puff(o.x+fx*1.8+sx*s*2.1,state.level+.15,o.z+fz*1.8+sz*s*2.1,o.vx*.45+sx*s*(2+Math.random()*3),2+Math.random()*sp*.12,o.vz*.45+sz*s*(2+Math.random()*3),.42,.5,0,hot)}
+    if(o.on||Math.abs(o.w)>1.2)puff(o.x-fx*3,state.level+.3,o.z-fz*3,-fx*4+(Math.random()-.5)*4,3+Math.random()*3,-fz*4+(Math.random()-.5)*4,.55,.7,0,hot)}}
   return n}
 
 export function bump(p,q){                                       // boat against boat

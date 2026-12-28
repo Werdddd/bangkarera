@@ -30,14 +30,14 @@ const wob=(x,y,z)=>Math.sin(x*31+y*17+Math.sin(z*23)*1.7)*Math.sin(y*37-z*29+Mat
 const on=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),step=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 
 // All sizes below are metres for a real person sitting on y = 0 and facing -z.
-function parts(r,q){                                                // q: 1 for close up, larger for rougher and faster
+function parts(r,q,stand){                                                // q: 1 for close up, larger for rougher and faster
   const out=[],add=(cell,mat,col,shapes,more)=>out.push(sculpt({cell:cell*(cell<.005?Math.sqrt(q):q),mat,col:C(col),shapes,...more}));
   const W=r.wide||1,belly=r.belly||0,bust=r.bust||0,sho=.182*W,skin=r.skin,red=mixc(skin,'#a8503c',.18),dark=shade(skin,.72);
   // both hands hold the wheel; the elbow is found from the length of the arm and hangs out and down
-  const {c:wc,r:wr,up:U,out:F}=WHEEL,O=[Math.cos(.33),U[1]*Math.sin(.33),U[2]*Math.sin(.33)],T=[-Math.sin(.33),U[1]*Math.cos(.33),U[2]*Math.cos(.33)];
+  const {r:wr}=WHEEL,wc=stand?[.17,.84,-.12]:WHEEL.c,U=stand?[0,-.1,.995]:WHEEL.up,F=stand?[0,.995,.1]:WHEEL.out,O=[Math.cos(.33),U[1]*Math.sin(.33),U[2]*Math.sin(.33)],T=[-Math.sin(.33),U[1]*Math.cos(.33),U[2]*Math.cos(.33)];
   const hand=(o,f,t)=>wc.map((v,i)=>v+O[i]*(wr+o)+F[i]*f+T[i]*t);      // from the rim: outwards, forwards, up along the rim
   const SR=[sho,.515,.005],WR=hand(.036,-.074,-.012),ER=(()=>{const d=WR.map((v,i)=>v-SR[i]),l=Math.hypot(...d),n=d.map(v=>v/l),A=.245,B=.232,k=Math.min(l,(A*A-B*B+l*l)/(2*l)),e=Math.sqrt(Math.max(0,A*A-k*k)),q=[.55,-.83,.05],j=q[0]*n[0]+q[1]*n[1]+q[2]*n[2],u=q.map((v,i)=>v-n[i]*j),m=Math.hypot(...u);return SR.map((v,i)=>v+n[i]*k+u[i]/m*e)})();
-  const KN=[.135,.13,-.385],AN=[.135,-.262,-.47],HIP=[.085,.075,.005];
+  const KN=stand?[.105,-.345,-.03]:[.135,.13,-.385],AN=stand?[.118,-.742,.02]:[.135,-.262,-.47],go=(x,y,z)=>[x+AN[0]-.135,y+AN[1]+.262,z+AN[2]+.47],HIP=[.085,.075,.005];
 
   // head
   const f=r.face,o=r.old?1:0,E=f.eye,Y=f.nose,lip=r.lips?C(r.lips):mixc(skin,'#8c3b32',.45),h=(x,y,z)=>[x*1.09,.758+y,-.05+z],first=out.length;
@@ -118,24 +118,25 @@ function parts(r,q){                                                // q: 1 for 
   const shorts=r.legs.kind==='shorts',A=[.085,.07,-.01],end=on(A,KN,.8);
   add(.0115,M.cloth,r.legs.col,[ell([0,.075,.005],[.157*W+belly*.5,.09,.125+belly*.5]),...both(...(shorts?[cap(A,end,.088*W,.08,.05),cut(cap(on(A,KN,1.08),on(A,KN,1.4),.1,.1,.006))]:[cap(A,KN,.084*W,.061,.05),cap(KN,on(KN,AN,.9),.06,.05,.03),cut(cap(on(KN,AN,1.1),on(KN,AN,1.4),.06,.06,.006))]))],
     {bend:(x,y,z)=>.0038*wob(x*1.1,y*1.3,z*1.4)*(.6+Math.exp(-((z+.36)**2)*130)),paint:shorts&&k4?(x,y,z)=>Math.abs(x)>.16&&Math.abs(y-.075)<.022?rgb(k4):null:null});
-  const foot=[cap(on(KN,AN,.85),AN,.034,.031,.02),cap(AN,[.135,-.297,-.455],.03,.027,.025),cap([.135,-.3,-.46],[.138,-.306,-.59],.027,.021,.03),cap([.116,-.308,-.585],[.158,-.31,-.575],.016,.014,.02)];
-  for(let i=0;i<5;i++){const x=.111+i*.0125,l=[.655,.652,.644,.635,.624][i],R=[.0115,.0085,.0082,.0078,.0075][i];foot.push(cap([x,-.309,-.6],[x+.001,-.315,-l],R,R*.9,.005),ell([x+.001,-.309,-l-.003],[R*.6,R*.45,R*.55],.002,nail))}
-  if(shorts)foot.push(cap(on(A,KN,.7),KN,.066,.05,.03),cap(KN,on(KN,AN,.5),.049,.043,.03),cap(on(KN,AN,.5),AN,.043,.031,.03),ell([.135,-.03,-.4],[.045,.095,.05],.04),ell([.135,.128,-.415],[.036,.038,.03],.02));
+  const foot=[cap(on(KN,AN,.85),AN,.034,.031,.02),cap(AN,go(.135,-.297,-.455),.03,.027,.025),cap(go(.135,-.3,-.46),go(.138,-.306,-.59),.027,.021,.03),cap(go(.116,-.308,-.585),go(.158,-.31,-.575),.016,.014,.02)];
+  for(let i=0;i<5;i++){const x=.111+i*.0125,l=[.655,.652,.644,.635,.624][i],R=[.0115,.0085,.0082,.0078,.0075][i];foot.push(cap(go(x,-.309,-.6),go(x+.001,-.315,-l),R,R*.9,.005),ell(go(x+.001,-.309,-l-.003),[R*.6,R*.45,R*.55],.002,nail))}
+  if(shorts)foot.push(cap(on(A,KN,.7),KN,.066,.05,.03),cap(KN,on(KN,AN,.5),.049,.043,.03),cap(on(KN,AN,.5),AN,.043,.031,.03),stand?ell(on(KN,AN,.35).map((v,i)=>v+(i===2?.02:0)),[.045,.095,.05],.04):ell([.135,-.03,-.4],[.045,.095,.05],.04),stand?ell([KN[0],KN[1],KN[2]-.03],[.036,.038,.03],.02):ell([.135,.128,-.415],[.036,.038,.03],.02));
   add(.0068,M.skin,skin,both(...foot));
-  add(.0068,M.rubber,r.feet,both(cap([.135,-.333,-.45],[.139,-.333,-.62],.036,.044,.02),cut(box([.137,-.29,-.54],[.2,.03,.3],.002,.003)),cut(box([.137,-.373,-.54],[.2,.03,.3],.002,.003)),
-    cap([.122,-.3,-.628],[.138,-.281,-.585],.005,.005,.004),cap([.138,-.281,-.585],[.171,-.313,-.52],.0055,.0055,.004),cap([.138,-.281,-.585],[.103,-.313,-.52],.0055,.0055,.004)));
+  add(.0068,M.rubber,r.feet,both(cap(go(.135,-.333,-.45),go(.139,-.333,-.62),.036,.044,.02),cut(box(go(.137,-.29,-.54),[.2,.03,.3],.002,.003)),cut(box(go(.137,-.373,-.54),[.2,.03,.3],.002,.003)),
+    cap(go(.122,-.3,-.628),go(.138,-.281,-.585),.005,.005,.004),cap(go(.138,-.281,-.585),go(.171,-.313,-.52),.0055,.0055,.004),cap(go(.138,-.281,-.585),go(.103,-.313,-.52),.0055,.0055,.004)));
   return{out,g:headMesh}}
 
 /* ---------- one rider as plain arrays, already seated in boat coordinates ---------- */
 const kept={};
-export function rider(id,q=1,shirt){
-  const key=[id,q,shirt].join();if(kept[key])return kept[key];
+export const SOLE=.56-.853*1.2;                                     // how low the feet are when standing
+export function rider(id,q=1,shirt,stand=false){
+  const key=[id,q,shirt,stand].join();if(kept[key])return kept[key];
   let r=RIDERS.find(v=>v.id===id)||RIDERS[0];if(shirt)r=r.vest?r:{...r,top:{...r.top,col:shirt,check:null}};
-  const{out,g}=parts(r,q),n=g.attributes.position.count;
+  const{out,g}=parts(r,q,stand),n=g.attributes.position.count;
   out.push({pos:g.attributes.position.array,nor:g.attributes.normal.array,color:g.attributes.color.array,index:Array.from({length:n},(_,i)=>i),mats:g.attributes.aM.array});
   const R={pos:[],nor:[],color:[],index:[],mat:[],lean:[]};
   for(const p of out){const b=R.pos.length/3;
-    for(let i=0;i<p.pos.length;i+=3){const x=p.pos[i],y=p.pos[i+1],z=p.pos[i+2],w=step(.08,.6,y)*(1-step(.12,.34,-z)*(1-step(.56,.64,y)));   // the hands on the wheel and the legs stay put
+    for(let i=0;i<p.pos.length;i+=3){const x=p.pos[i],y=p.pos[i+1],z=p.pos[i+2],w=stand?step(-.5,.6,y):step(.08,.6,y)*(1-step(.12,.34,-z)*(1-step(.56,.64,y)));   // the hands on the wheel and the legs stay put
       R.pos.push(SEAT[0]+x*SIZE,SEAT[1]+y*SIZE,SEAT[2]+z*SIZE);R.nor.push(p.nor[i],p.nor[i+1],p.nor[i+2]);R.lean.push(w);R.mat.push(p.mats?p.mats[i/3]:p.mat);R.color.push(p.color[i],p.color[i+1],p.color[i+2])}
     for(const i of p.index)R.index.push(b+i)}
   shadeCreases(R);return kept[key]=R}

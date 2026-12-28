@@ -10,7 +10,7 @@ import {Mesher,townMat} from './mesher.js';
 import {house} from './house.js';
 
 /* ---------- the town: houses, wires, laundry, and the solids that block boats ---------- */
-export const town=new Mesher(),rects=[],fans=[],signSpots=[];
+export const town=new Mesher(),rects=[],fans=[],signSpots=[],poles=[];   // poles: where the street lamps shine
 const WALL=['#7fa39b','#c79a8c','#cdb27a','#a3b8a2','#93aab6','#d3cabb','#a9a59b','#b0705a','#c79a6c','#b9c0b0','#d9d3c6','#8f9a94'];
 const ROOF=['#8a5a48','#5b7284','#64786a','#a4a8aa','#8d4b41','#8c8680','#9b9d9c'];
 const allPts=PATHS.flatMap(p=>p.pts.map(q=>[q[0],q[1],p.hw]));
@@ -71,6 +71,7 @@ CORNERS.forEach((c,i)=>{
   const P=(a,o,y)=>[c[0]+ux*a+nx*o,y,c[1]+uz*a+nz*o];let prev=null;
   for(let a=14;a<L-12;a+=17){
     const b=P(a,H,0);if(mouth(b[0],b[2])){prev=null;continue}town.at(b[0],0,b[2],Math.atan2(ux,uz)).box(0,0,0,.3,12.4,.3,'#7b6a58').box(0,11.5,0,2,.14,.14,'#6a5a4a').box(.45,8.6,0,.55,.9,.55,'#8c9296');
+    poles.push([b[0]-nx*.7,8.6,b[2]-nz*.7]);
     const tops=[-.8,0,.8,-.5,.4,.1,-.2].map((o,k)=>[b[0]+nx*o*.3,k<3?11.7+o*.2:10.1-k*.35,b[2]+nz*o*.3]);
     if(prev)tops.forEach((t,k)=>wire(sag(prev[k],t,k<3?.7+k*.3:rr(.7,1.5))));prev=tops;
     for(let k=0;k<7;k++){const e=P(a+rr(-9,9),(k%3?1:-1)*(H+.5),rr(5.6,8));wire(sag([b[0],rr(8.2,10),b[2]],e,rr(.15,.6),6))}           // lines to the houses

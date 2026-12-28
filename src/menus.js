@@ -13,6 +13,7 @@ import {audio,volumes,tone} from './sound.js';
 import {begin,quit,skipIntro} from './race.js';
 import {duel,endDuel,dressDuel,challengeLink,runInfo} from './ghost.js';
 import {MAXNAME,cleanName} from './link.js';
+import {skipParty} from './party.js';
 import {skipCoach} from './coach.js';
 import {ICON,LABEL,NOTE,KINDS} from './powerups.js';
 
@@ -113,7 +114,7 @@ $('rematch').onclick=()=>begin();$('change').onclick=()=>{const d=duel.on;quit()
 
 /* keyboard: Escape goes back, arrows move between buttons */
 addEventListener('keydown',e=>{const s=screen();
-  if(s==='race'){if(e.code==='Escape'||e.code==='KeyP')pause();else if(state.mode==='intro'&&(e.code==='Space'||e.code==='Enter')&&!e.repeat)skipIntro();return}
+  if(s==='race'){if(e.code==='Escape'||e.code==='KeyP')pause();else if(state.mode==='intro'&&(e.code==='Space'||e.code==='Enter')&&!e.repeat)skipIntro();else if(state.mode==='done'&&!e.repeat&&['Space','Enter','Escape'].includes(e.code)){e.preventDefault();skipParty()}return}
   if(s==='pause'&&(e.code==='Escape'||e.code==='KeyP')){resume();return}
   if(e.code==='Escape'){back();return}
   const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.code],a=document.activeElement;if(!d||a?.type==='range'||(a?.type==='text'&&d[0]))return;
@@ -121,7 +122,7 @@ addEventListener('keydown',e=>{const s=screen();
   if(!all.length)return;if(!all.includes(a)){all[0].focus();return}const[x,y]=mid(a);let to=null,min=1e9;
   for(const b of all){if(b===a)continue;const[u,v]=mid(b),f=(u-x)*d[0]+(v-y)*d[1],o=Math.abs((u-x)*d[1])+Math.abs((v-y)*d[0]);if(f>4&&f+o*2.2<min){min=f+o*2.2;to=b}}
   if(to){to.focus();e.preventDefault()}});
-$('c').addEventListener('pointerdown',()=>{if(state.mode==='intro')skipIntro()});
+$('c').addEventListener('pointerdown',()=>{if(state.mode==='intro')skipIntro();else if(state.mode==='done')skipParty()});
 for(const t of['pointerdown','keydown'])addEventListener(t,()=>audio(),{passive:true});   // browsers allow sound only after a press
 $('coachskip').onclick=()=>{skipCoach();$('coachskip').blur()};
 
