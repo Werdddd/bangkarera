@@ -46,7 +46,8 @@
 - Tracks are real Navotas streets, gently straightened to run along x and z. Street sides must stay parallel to the axes: collisions use upright boxes.
 - To add a map: add it to `maps.json`, run `tools/build_map.py`, then `tests/simulate.py`. The start straight must be x = 0, heading to -z.
 - Rivals are always in `RIVALS`, but use `rivals()` from `state.js` for who is really racing: it is empty in Time Trial and Practice.
-- The title screen must show the OpenStreetMap credit. Its license requires it.
+- The OpenStreetMap credit is at the bottom of Settings: the owner did not want it on the title. Its license requires it, so keep it somewhere players can find it.
+- Touch: the left thumb steers on one pad (`#S`, it may slide), the right thumb has Boost (its ring is the boost gauge), Brake and the power-up. Nothing should need both thumbs.
 - Town shadows are drawn once at load. Anything that moves does not cast one; boats get a dark patch in the water shader (`uB`).
 - Layer 1 is for things the water does not reflect.
 - The world modules build the scene as they load, and share one seeded random sequence (`rnd` in `utils.js`). The import order at the top of `game.js` decides how the town looks. Keep it.

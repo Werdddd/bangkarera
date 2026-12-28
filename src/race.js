@@ -59,5 +59,5 @@ export function begin(intro){audio();reset();for(const k in input)input[k]=0;sta
   if(intro===true){state.mode='intro';state.intro=0;say(MAP.name,(duel.on?'vs '+duel.name:modeOf(SET.kind).name)+(SET.kind==='practice'?'':' · 3 laps'),INTRO)}else countIn()}
 export function skipIntro(){if(state.mode==='intro')state.intro=99}
 export function countIn(){state.mode='count';state.count=3.01;state.view=null;state.snap=true;tone(330,330,.18);
-  say('3',document.body.classList.contains('touch')?'Steer with the arrows. Hold both to brake':'Arrow keys steer. Space boosts',1)}
+  say('3',document.body.classList.contains('touch')?'Left thumb steers. Right thumb boosts':'Arrow keys steer. Space boosts',1)}
 export function quit(){reset('menu');state.mode='menu';state.snap=true;show(duel.on?'duel':'title')}

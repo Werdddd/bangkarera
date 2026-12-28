@@ -19,12 +19,12 @@ export function hud(){
   reel();
   $('hud').classList.toggle('quiet',state.mode==='intro'||state.mode==='done');
   $('splash').style.opacity=clamp(state.b.blind*1.4,0,.86);$('splash').style.transform=`translateY(${(POWER.blind-state.b.blind)*3}%)`;
-  $('place').textContent=state.solo?'':ORD[place()-1];$('boostbar').classList.toggle('hot',state.drift>FUN.driftMin||state.b.burst>0);
+  $('place').textContent=state.solo?'':ORD[place()-1];const hot=state.drift>FUN.driftMin||state.b.burst>0;$('boostbar').classList.toggle('hot',hot);$('B').classList.toggle('hot',hot);$('B').classList.toggle('empty',state.b.boost<.02);
   $('lap').textContent=SET.kind==='practice'?state.b.lap:Math.min(state.b.lap,3)+'/3';$('time').textContent=fmt(state.time);
   const d=state.mode==='race'?gap():null,k=$('gap');k.textContent=d===null?'Time':(duel.on?duel.name:'Ghost')+' '+(d<0?'−':'+')+Math.abs(d).toFixed(1);k.className=d===null?'':d<0?'ahead':'behind';
   $('fill').style.height=clamp(24+(state.level-1)*25,0,100)+'%';marks.forEach((m,i)=>m.classList.toggle('on',i===(state.level<1.8?0:state.level<3?1:2)));
   $('pumps').hidden=!(state.pump>0);if(state.pump>0)$('pumps').textContent='Pumps '+Math.ceil(state.pump);
-  $('boostbar').firstElementChild.style.width=state.b.boost*100+'%';
+  $('boostbar').firstElementChild.style.width=state.b.boost*100+'%';$('B').style.setProperty('--k',state.b.boost.toFixed(3));
   const g=mg;g.clearRect(0,0,216,224);g.lineCap=g.lineJoin='round';
   const P=(p,w,c,cl)=>{g.beginPath();p.forEach((q,i)=>g[i?'lineTo':'moveTo'](mx(q[0]),mz(q[1])));cl&&g.closePath();g.lineWidth=w;g.strokeStyle=c;g.stroke()};
   P(track,17,'#0b1638',1);P(track,10,'#fff8ea',1);

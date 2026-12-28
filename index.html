@@ -26,7 +26,6 @@
     <button type="button" class="wide" id="again" hidden><b>Same again</b><span id="againwhat"></span></button>
     <div class="pair"><button type="button" class="wide" data-open="controls">Controls</button><button type="button" class="wide" data-open="settings">Settings</button></div>
   </nav>
-  <p class="credit">Streets and buildings: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p>
 </section>
 
 <section class="screen dim" id="s-mode" hidden>
@@ -69,9 +68,9 @@
         <dt><kbd>P</kbd> or <kbd>Esc</kbd></dt><dd>Pause</dd>
         <dt><kbd>R</kbd></dt><dd>Restart</dd></dl></div>
       <div class="panel thumbs"><h3>Touch</h3>
-        <div class="phone" aria-hidden="true"><i class="pl">◀</i><i class="pb">Boost</i><i class="pr">▶</i><i class="pi">Power-up</i></div><dl>
-        <dt>Left and right arrows</dt><dd>Steer</dd>
-        <dt>Hold both arrows</dt><dd>Brake, then reverse</dd>
+        <div class="phone" aria-hidden="true"><i class="pl">◀ ▶</i><i class="pk">Brake</i><i class="pb">Boost</i><i class="pi">Power-up</i></div><dl>
+        <dt>Left thumb</dt><dd>Steer. Slide between the arrows</dd>
+        <dt>Brake</dt><dd>Slow down, then reverse</dd>
         <dt>Boost</dt><dd>Hold to go faster</dd>
         <dt>Power-up</dt><dd>Tap when it turns red</dd></dl></div>
       <div class="panel"><h3>Fill your boost</h3><ul>
@@ -100,7 +99,8 @@
     <div class="row"><span>Camera shake</span><div class="seg" data-set="shake" role="group" aria-label="Camera shake"><button type="button" data-v="true">On</button><button type="button" data-v="false">Off</button></div></div>
     <div class="row"><span>Lightning flashes</span><div class="seg" data-set="flash" role="group" aria-label="Lightning flashes"><button type="button" data-v="true">On</button><button type="button" data-v="false">Off</button></div></div>
     <div class="row"><span>Best times and ghosts<small>Erases them on all maps</small></span><button type="button" class="wide small" id="wipe">Erase</button></div>
-  </div></div>
+  </div>
+  <p class="credit">Map data: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p></div>
 </section>
 
 <section class="screen dim centre" id="s-pause" hidden>
@@ -150,9 +150,9 @@
   <div id="place">4th</div><div id="pop"></div><div id="boostbar"><i></i></div>
   <button id="item" aria-label="Use power-up"></button>
   <div id="pad" hidden>
-    <button id="L" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M17 2 4 12l13 10z"/></svg></button>
-    <button id="B">Boost</button>
-    <button id="R" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M7 2l13 10L7 22z"/></svg></button>
+    <div id="S" role="group" aria-label="Steer"><i id="L"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2 4 12l13 10z"/></svg></i><i id="R"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2l13 10L7 22z"/></svg></i></div>
+    <button id="K">Brake</button>
+    <button id="B"><span>Boost</span></button>
   </div>
 </div>
 

@@ -9,7 +9,7 @@ import {tone} from './sound.js';
 const touch=()=>document.body.classList.contains('touch');
 let at=0,did={},rest=0,shown='';
 const STEPS=[
-  {t:()=>touch()?'Steer left, then right, with the arrow buttons':'Steer left, then right: arrow keys or A and D',ok:()=>{if(input.l&&!input.r)did.l=1;if(input.r&&!input.l)did.r=1;return did.l&&did.r}},
+  {t:()=>touch()?'Steer left, then right, with your left thumb':'Steer left, then right: arrow keys or A and D',ok:()=>{if(input.l&&!input.r)did.l=1;if(input.r&&!input.l)did.r=1;return did.l&&did.r}},
   {t:()=>touch()?'Hold Boost to go faster':'Hold Space to boost',ok:dt=>{if(input.boost&&state.b.boost>.01)did.b=(did.b||0)+dt;return did.b>.7}},
   {t:()=>'Drift: hold a hard turn, then let go for a burst of speed',ok:()=>{if(state.drift>FUN.driftMin)did.d=1;return did.d&&state.b.burst>0}},
   {t:()=>state.b.reel>0?'The box is choosing your power-up':state.b.item?(touch()?'Now tap the red power-up button':'Now press E to use it'):'Grab a balikbayan box for a power-up',ok:()=>{if(state.b.item)did.i=1;return did.i&&!state.b.item}},
