@@ -15,7 +15,7 @@ import {SET,modeOf} from './settings.js';
 import {show} from './screens.js';
 import {stopReel} from './reel.js';
 import {startCoach} from './coach.js';
-import {resetGhost,saveGhost,ghostTime} from './ghost.js';
+import {resetGhost,saveGhost,ownTime,canShare,duel} from './ghost.js';
 
 const INTRO=2.6;                                                  // seconds the name of the place stays up
 /* ---------- race flow: reset, start, laps, finish ---------- */
@@ -40,17 +40,20 @@ export function crossed(){
 function finish(){const pl=place(),kind=SET.kind,key=slot('bangka-best',MAP,kind);state.b.fin=state.time;state.mode='done';state.b.lap=3;
   let best=null;try{best=+localStorage.getItem(key)||null}catch(e){}
   const rec=!best||state.time<best;if(rec)try{localStorage.setItem(key,state.time)}catch(e){}
-  const first=!ghostTime(),fresh=saveGhost();state.won=state.solo?rec:pl===1;
+  const first=!ownTime(),fresh=saveGhost(),by=duel.on?duel.time-state.time:0;state.won=duel.on?by>0:state.solo?rec:pl===1;
   board();$('board').hidden=state.solo;fanfare(state.won);cheer(state.won?1.6:1);
   $('total').textContent=state.solo?(rec?'Bagong record!':fmt(state.time)):pl===1?'Panalo!':ORD[pl-1]+' place';
   $('best').textContent=rec?'New best time: '+fmt(state.time):fmt(state.time)+'. Your best: '+fmt(best);
   if(fresh)$('best').textContent+=first?'. Race again to chase your ghost.':'. Your ghost is now this run.';
+  if(duel.on){const s=Math.abs(by),t=s<.1?s.toFixed(2):s.toFixed(1);$('total').textContent=by>0?'Panalo!':by<0?'Kulang pa!':'Tabla!';
+    $('best').textContent=(by>0?`You beat ${duel.name} by ${t} s.`:by<0?`${duel.name} is still ahead by ${t} s.`:`You and ${duel.name} have the same time.`)+(rec?' That is a new best time for you.':'')}
+  $('dare').hidden=!canShare();$('dare').textContent=duel.on&&by>0?'Challenge them back':'Challenge a friend';
   $('laps').innerHTML=state.laps.map((l,i)=>`<div>Lap ${i+1}<b>${fmt(l)}</b></div>`).join('');
   show('results')}
 // intro: start with the opening shot. Restarting skips it
 export function begin(intro){audio();reset();for(const k in input)input[k]=0;state.snap=true;show('race');
-  if(intro===true){state.mode='intro';state.intro=0;say(MAP.name,modeOf(SET.kind).name+(SET.kind==='practice'?'':' · 3 laps'),INTRO)}else countIn()}
+  if(intro===true){state.mode='intro';state.intro=0;say(MAP.name,(duel.on?'vs '+duel.name:modeOf(SET.kind).name)+(SET.kind==='practice'?'':' · 3 laps'),INTRO)}else countIn()}
 export function skipIntro(){if(state.mode==='intro')state.intro=99}
 export function countIn(){state.mode='count';state.count=3.01;state.view=null;state.snap=true;tone(330,330,.18);
   say('3',document.body.classList.contains('touch')?'Steer with the arrows. Hold both to brake':'Arrow keys steer. Space boosts',1)}
-export function quit(){reset('menu');state.mode='menu';state.snap=true;show('title')}
+export function quit(){reset('menu');state.mode='menu';state.snap=true;show(duel.on?'duel':'title')}

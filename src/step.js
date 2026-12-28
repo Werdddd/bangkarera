@@ -10,7 +10,7 @@ import {burst,pv} from './particles.js';
 import {tone} from './sound.js';
 import {say,pop,gain} from './messages.js';
 import {boards,countIn} from './race.js';
-import {record} from './ghost.js';
+import {record,duel} from './ghost.js';
 import {powers} from './powers.js';
 import {INTRO} from './garage.js';
 import {SET,PACE} from './settings.js';
@@ -41,7 +41,7 @@ export function step(dt){
   if(state.mode==='race'&&racing)record();
 
   // rivals: same engine, small help when behind and a little less when ahead
-  const them=rivals(),P=PACE[auto?'normal':SET.rivals];
+  const them=rivals(),P=PACE[auto?'normal':duel.on?duel.rivals:SET.rivals];
   for(const v of them){const a=pilot(v),gap=auto?0:clamp((state.b.prog-v.prog)/45,-1,1);
     if(v.blind>0){a.steer=clamp(a.steer+Math.sin(state.T*5+v.lane)*.55,-1,1);a.go*=.62}if(v.turbo>0)a.go*=1.45;if(v.dim>0)a.go*=POWER.dimPower;if(v.spin>0){a.steer=0;a.go=.25}
     drive(v,hold?0:a.steer*1.3,hold?0:a.go*P.speed*(v.pace+gap*v.help*(gap<0?.8*P.wait:P.chase)),dt)}

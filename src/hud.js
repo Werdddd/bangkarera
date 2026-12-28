@@ -8,7 +8,7 @@ import {boxes} from './powerups.js';
 import {ORD,place} from './standings.js';
 import {SET} from './settings.js';
 import {reel} from './reel.js';
-import {gap,ghostAt} from './ghost.js';
+import {gap,ghostAt,duel} from './ghost.js';
 
 /* ---------- HUD ---------- */
 const mg=$('map').getContext('2d'),SC=Math.min(192/(BOX[2]-BOX[0]),198/(BOX[3]-BOX[1])),mx=x=>108+(x-MIDX)*SC,mz=z=>112+(z-MIDZ)*SC,marks=[...document.querySelectorAll('#tide span')];
@@ -18,7 +18,7 @@ export function hud(){
   $('splash').style.opacity=clamp(state.b.blind*1.4,0,.86);$('splash').style.transform=`translateY(${(POWER.blind-state.b.blind)*3}%)`;
   $('place').textContent=state.solo?'':ORD[place()-1];$('boostbar').classList.toggle('hot',state.drift>FUN.driftMin||state.b.burst>0);
   $('lap').textContent=SET.kind==='practice'?state.b.lap:Math.min(state.b.lap,3)+'/3';$('time').textContent=fmt(state.time);
-  const d=state.mode==='race'?gap():null,k=$('gap');k.textContent=d===null?'Time':'Ghost '+(d<0?'−':'+')+Math.abs(d).toFixed(1);k.className=d===null?'':d<0?'ahead':'behind';
+  const d=state.mode==='race'?gap():null,k=$('gap');k.textContent=d===null?'Time':(duel.on?duel.name:'Ghost')+' '+(d<0?'−':'+')+Math.abs(d).toFixed(1);k.className=d===null?'':d<0?'ahead':'behind';
   $('fill').style.height=clamp(24+(state.level-1)*25,0,100)+'%';marks.forEach((m,i)=>m.classList.toggle('on',i===(state.level<1.8?0:state.level<3?1:2)));
   $('boostbar').firstElementChild.style.width=state.b.boost*100+'%';
   const g=mg;g.clearRect(0,0,216,224);g.lineCap=g.lineJoin='round';

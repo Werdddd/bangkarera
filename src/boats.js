@@ -18,6 +18,7 @@ function join({g},r){                                                // hull tri
 function dress(mesh,{hull:id,rider:who,colors,shirt,title},q){       // give a boat its hull, rider, colours and lettering
   const h=hull(id,colors),r=RIDERS.find(v=>v.id===who),mat=mesh.material;mesh.geometry.dispose();mesh.geometry=join(h,rider(who,q,shirt));
   mat.own.uD.value.set(...h.h.sign);const paint=()=>{paintNames(mat.g,h.h.sign[2]&&(title||h.h.title),'#fff8ea',r.print);mat.names.needsUpdate=true};mat.paint=paint;paint()}
+export const rideShape=p=>join(hull(p.hull),rider(p.rider,rough));      // only the shape, for a friend's ghost
 const small=matchMedia('(pointer:coarse)').matches,fine=small?1.6:1.25,rough=small?2.4:2;   // detail of the riders: yours and the rivals'
 const newBoat=()=>{const m=new THREE.Mesh(new THREE.BufferGeometry(),finish());m.rotation.order='YXZ';m.receiveShadow=true;scene.add(m);return m};
 export const boat=newBoat(),todo=new Set();let busy=false;
@@ -30,7 +31,7 @@ export function setRide(p){                                          // rebuild 
 function next(){const[v]=todo;todo.delete(v);dress(v.mesh,{hull:v.boat,rider:v.who,colors:v,shirt:v.shirt,title:v.name},rough);busy=todo.size>0;if(busy)setTimeout(next,100)}
 export const lean=(m,o,dt)=>{const u=m.material.own.uLean.value,k=Math.min(1,6*dt);u.x=lerp(u.x,clamp(o.w*.16,-.3,.3),k);u.y=lerp(u.y,o.on?-.2:clamp((o.nf||0)*-.003,-.08,.05),k)};   // riders lean into turns
 export function nameTag(name){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d'),t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
-  const paint=()=>{g.clearRect(0,0,256,64);g.font='34px Bungee,Impact,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=11;g.strokeStyle='#0d3338';g.strokeText(name,128,34);g.fillStyle='#fff';g.fillText(name,128,34);t.needsUpdate=true};
+  const paint=()=>{g.clearRect(0,0,256,64);g.font='34px Bungee,Impact,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=11;g.strokeStyle='#0d3338';g.strokeText(name,128,34,236);g.fillStyle='#fff';g.fillText(name,128,34,236);t.needsUpdate=true};
   paint();document.fonts?.load('34px Bungee').then(paint).catch(()=>{});
   const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false,fog:false}));tag.scale.set(3.6,.9,1);tag.layers.set(1);return tag}
 export const sizeTag=(tag,d)=>{tag.visible=d>7&&d<70&&state.mode!=='menu'&&state.mode!=='garage';tag.scale.set(2.2+d*.07,.55+d*.0175,1)};   // d: distance to the camera

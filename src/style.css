@@ -165,3 +165,11 @@ a:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #item.spin{opacity:1;border-color:var(--yel);animation:blink .3s steps(2) infinite}@keyframes blink{50%{background:#24407c}}
 /* tall phones: the reel's text goes below the tide gauge, map and place */
 @media (max-width:560px) and (orientation:portrait){#reel{max-width:66vw}#reelname,#reelnote{position:relative;top:102px}}
+
+/* challenges */
+#s-duel h2,#s-dare h2{color:var(--yel);font-size:26px;overflow-wrap:anywhere}.face{width:112px;height:112px;margin:0 auto;border-radius:50%;overflow:hidden;border:4px solid var(--yel)}.face img{display:block;width:100%;height:100%;object-fit:cover}
+#duelwhat,#darewhere{color:#dbe8f8;margin-top:-6px}.beat{background:var(--pan);border-radius:12px;padding:8px}.beat span{display:block;font-size:14px;color:#cfe0f5}.beat b{font:400 32px/1.1 Bungee,Impact,sans-serif}
+.name{display:block;text-align:left}.name span{display:block;font-size:14px;color:#cfe0f5;margin-bottom:4px}.card input[type=text]{font:inherit;font-weight:700;width:100%;min-height:48px;border-radius:12px;border:2px solid #ffffff55;background:#fff8ea;color:var(--ink);padding:6px 14px;user-select:text;-webkit-user-select:text}
+#send:not([hidden])+#copy{background:var(--pan);color:#fff;font:700 16px Rubik,system-ui,sans-serif;box-shadow:none;border:2px solid #ffffff2e;min-height:48px}
+#sent{color:var(--yel);font-weight:700}#sent:empty{display:none}#localnote{font-size:14px;color:#cfe0f5}#badlink{background:var(--red);border-radius:12px;padding:8px 12px;text-align:center}
+@media(max-height:480px){#s-duel .card,#s-dare .card{width:min(600px,100%);gap:8px;padding:12px}.face{display:none}.beat{display:flex;justify-content:center;align-items:center;gap:12px;padding:4px}.beat b{font-size:24px}}

@@ -21,6 +21,7 @@
 <section class="screen" id="s-title" hidden>
   <h1><img class="logo" src="/src/img/logo-1200.webp" srcset="/src/img/logo-640.webp 640w, /src/img/logo-1200.webp 1200w" sizes="(max-width:700px) 88vw, 600px" width="1200" height="784" alt="Bangkarera"></h1>
   <nav>
+    <p id="badlink" role="status" hidden>That challenge link did not work. Ask your friend to send it again.</p>
     <button type="button" class="go" id="play" data-first>Play</button>
     <button type="button" class="wide" id="again" hidden><b>Same again</b><span id="againwhat"></span></button>
     <div class="pair"><button type="button" class="wide" data-open="controls">Controls</button><button type="button" class="wide" data-open="settings">Settings</button></div>
@@ -110,7 +111,29 @@
 <section class="screen centre" id="s-results" hidden>
   <div class="card"><div class="big" id="total"></div><p id="best"></p><ol id="board"></ol><div id="laps"></div>
     <button type="button" class="go" id="rematch" data-first>Race again</button>
+    <button type="button" class="wide" id="dare">Challenge a friend</button>
     <div class="pair"><button type="button" class="wide" id="change">Change setup</button><button type="button" class="wide" id="home">Home</button></div></div>
+</section>
+
+<section class="screen dim centre" id="s-duel" hidden>
+  <div class="card"><div class="face"><img id="duelpic" alt=""></div><h2 id="duelwho"></h2><p id="duelwhat"></p>
+    <div class="beat"><span>Time to beat</span><b id="dueltime"></b></div>
+    <p>Their ghost races beside you. Finish before it does.</p>
+    <button type="button" class="go" id="duelgo" data-first>Race now</button>
+    <div class="pair"><button type="button" class="wide" id="duelride">Choose rider</button><button type="button" class="wide" data-open="controls">Controls</button></div>
+    <button type="button" class="wide" id="duelno">Not now</button></div>
+</section>
+
+<section class="screen dim centre" id="s-dare" hidden>
+  <div class="card"><h2>Challenge a friend</h2><p id="darewhere"></p>
+    <div class="beat"><span>Time to beat</span><b id="daretime"></b></div>
+    <p>They open your link and race your ghost.</p>
+    <label class="name"><span>Your name, so they know who sent it</span><input type="text" id="myname" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
+    <button type="button" class="go" id="send">Send</button><button type="button" class="go" id="copy">Copy link</button>
+    <input type="text" id="rawlink" aria-label="Challenge link" readonly hidden>
+    <p id="sent" role="status"></p>
+    <p id="localnote" hidden>The game is running on this computer only. Friends can open the link once the game is online.</p>
+    <button type="button" class="wide" data-back>Back</button></div>
 </section>
 
 <div id="hud" hidden>

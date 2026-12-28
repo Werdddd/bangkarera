@@ -36,6 +36,12 @@ The boat drives forward by itself.
 - **Time Trial:** three laps alone against the clock and your own ghost. It keeps its own best times.
 - **Practice:** no clock and no rivals. A coach shows each move.
 
+## Challenge a friend
+
+After a Race or Time Trial, choose **Challenge a friend** and send the link. Your friend races your ghost on the same map, with your boat, rider and name on it. If they win, they can challenge you back.
+
+The whole race is inside the link, so there is no server and no account. The game must be online for friends to open it: links made while running on your own computer only work there.
+
 ## How it plays
 
 - **Rising tide:** the low bridge is open on laps 1 and 2. The rooftop shortcut opens on lap 2. On lap 3 you can ride over the jeepneys.

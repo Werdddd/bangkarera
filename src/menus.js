@@ -11,6 +11,8 @@ import {show,on,screen} from './screens.js';
 import {garage,leaveGarage} from './garage.js';
 import {audio,volumes,tone} from './sound.js';
 import {begin,quit,skipIntro} from './race.js';
+import {duel,endDuel,dressDuel,challengeLink,runInfo} from './ghost.js';
+import {MAXNAME,cleanName} from './link.js';
 import {skipCoach} from './coach.js';
 import {ICON,LABEL,NOTE,KINDS} from './powerups.js';
 
@@ -23,7 +25,7 @@ const pickIn=(box,f)=>$(box).onclick=e=>{const b=e.target.closest('[data-id]');i
 const hullOf=()=>HULLS.find(h=>h.id===PICK.hull),riderOf=()=>RIDERS.find(r=>r.id===PICK.rider);
 
 /* title */
-on('title',()=>{leaveGarage();$('again').hidden=!SET.raced;$('againwhat').textContent=`${modeOf(SET.kind).name} · ${MAP.name}`});
+on('title',()=>{leaveGarage();$('badlink').hidden=!duel.broken;$('again').hidden=!SET.raced;$('againwhat').textContent=`${modeOf(SET.kind).name} · ${MAP.name}`});
 $('play').onclick=()=>show('mode');
 $('again').onclick=()=>go();
 
@@ -56,17 +58,35 @@ pickIn('riders',id=>{if(id!==PICK.rider)setRide({rider:id});garage(true);noteR()
 pickIn('hulls',id=>{if(id!==PICK.hull)setRide({hull:id});garage(false);noteH()});
 $('ridernext').onclick=()=>show('boat');
 $('boatnext').onclick=()=>go();
+
+/* a friend's challenge: opened from a link. Leaving the race comes back here until you say Not now */
+on('duel',()=>{leaveGarage();$('duelpic').src=pic('rider-'+duel.rider);$('duelwho').textContent=duel.name==='Friend'?'A friend challenges you!':duel.name+' challenges you!';
+  $('duelwhat').textContent=`${MAP.name} · ${modeOf(duel.kind).name} · 3 laps`+(duel.kind==='race'?` · ${duel.rivals} rivals`:'');$('dueltime').textContent=fmt(duel.time);setTimeout(dressDuel,60)});
+let kind0=SET.kind;
+const join=()=>{if(!duel.on)kind0=SET.kind;duel.on=true;SET.kind=duel.kind},part=()=>{if(duel.on)save({kind:kind0});endDuel()};
+$('duelgo').onclick=()=>{join();go()};$('duelride').onclick=()=>{join();show('rider')};$('duelno').onclick=()=>{part();show('title')};
+
+/* send a challenge */
+const NAME='bangka-name',local=/^(localhost|127\.|10\.|192\.168\.|\[::1\])/.test(location.hostname)||location.protocol==='file:';
+let text='';$('myname').maxLength=MAXNAME;$('myname').value=cleanName(read(NAME)||'');$('send').hidden=!navigator.share;$('localnote').hidden=!local;
+const link=()=>{const n=cleanName($('myname').value);try{localStorage.setItem(NAME,n)}catch(e){}text=`Kaya mo ba 'to? Beat my ${fmt(runInfo().time)} on ${MAP.name} in Bangkarera!`;return challengeLink(n)};
+const told=t=>$('sent').textContent=t;
+on('dare',()=>{$('daretime').textContent=fmt(runInfo().time);$('darewhere').textContent=`${MAP.name} · ${modeOf(runInfo().kind).name}`;$('rawlink').hidden=true;told('')});
+$('dare').onclick=()=>show('dare');
+$('send').onclick=async()=>{const url=link();try{await navigator.share({title:'Bangkarera',text,url});told('Sent!')}catch(e){if(e.name!=='AbortError')$('copy').click()}};
+$('copy').onclick=async()=>{const url=link();try{await navigator.clipboard.writeText(text+' '+url);told('Copied. Paste it in a chat.')}catch(e){const r=$('rawlink');r.hidden=false;r.value=url;r.focus();r.select();told('Copy this link and paste it in a chat.')}};
+$('myname').onkeydown=e=>{if(e.code==='Enter')e.target.blur()};
 function go(){leaveGarage();audio();save({raced:true});begin(true)}
 
 /* back buttons: each screen knows where it came from */
-const BACK={mode:'title',map:'mode',rider:'map',boat:'rider'};let from='title';
-const back=()=>{const s=screen();if(s==='controls'||s==='settings')show(from);else if(BACK[s])show(BACK[s])};
+const BACK={mode:'title',map:'mode',rider:'map',boat:'rider',dare:'results'};let from='title';
+const back=()=>{const s=screen();if(s==='controls'||s==='settings')show(from);else if(s==='rider'&&duel.on)show('duel');else if(BACK[s])show(BACK[s])};
 for(const b of document.querySelectorAll('[data-back]'))b.onclick=back;
 for(const b of document.querySelectorAll('[data-open]'))b.onclick=()=>{from=screen();show(b.dataset.open)};
 
 /* controls */
 $('powerlist').innerHTML=KINDS.map(k=>`<li><svg viewBox="0 0 48 44" aria-hidden="true">${ICON[k]}</svg><span><b>${LABEL[k]}</b> ${NOTE[k]}.</span></li>`).join('');
-on('controls',()=>{const t=document.body.classList.contains('touch');$('s-controls').classList.toggle('bytouch',t);$('trycoach').hidden=from==='pause'});
+on('controls',()=>{const t=document.body.classList.contains('touch');$('s-controls').classList.toggle('bytouch',t);$('trycoach').hidden=from==='pause'||duel.here});
 $('trycoach').onclick=()=>{save({kind:'practice'});go()};
 
 /* settings */
@@ -89,14 +109,14 @@ $('pau').onclick=pause;$('resume').onclick=resume;$('restart').onclick=()=>begin
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 
 /* results */
-$('rematch').onclick=()=>begin();$('change').onclick=()=>{quit();show('mode')};$('home').onclick=()=>quit();
+$('rematch').onclick=()=>begin();$('change').onclick=()=>{const d=duel.on;quit();show(d?'rider':'mode')};$('home').onclick=()=>{part();quit()};
 
 /* keyboard: Escape goes back, arrows move between buttons */
 addEventListener('keydown',e=>{const s=screen();
   if(s==='race'){if(e.code==='Escape'||e.code==='KeyP')pause();else if(state.mode==='intro'&&(e.code==='Space'||e.code==='Enter')&&!e.repeat)skipIntro();return}
   if(s==='pause'&&(e.code==='Escape'||e.code==='KeyP')){resume();return}
   if(e.code==='Escape'){back();return}
-  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.code],a=document.activeElement;if(!d||a?.type==='range')return;
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.code],a=document.activeElement;if(!d||a?.type==='range'||(a?.type==='text'&&d[0]))return;
   const all=[...document.querySelectorAll('.screen:not([hidden]) :is(button,input,a)')].filter(b=>b.offsetParent),mid=b=>{const r=b.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
   if(!all.length)return;if(!all.includes(a)){all[0].focus();return}const[x,y]=mid(a);let to=null,min=1e9;
   for(const b of all){if(b===a)continue;const[u,v]=mid(b),f=(u-x)*d[0]+(v-y)*d[1],o=Math.abs((u-x)*d[1])+Math.abs((v-y)*d[0]);if(f>4&&f+o*2.2<min){min=f+o*2.2;to=b}}
@@ -106,4 +126,4 @@ for(const t of['pointerdown','keydown'])addEventListener(t,()=>audio(),{passive:
 $('coachskip').onclick=()=>{skipCoach();$('coachskip').blur()};
 
 /* where to start: the title, or the step after a map change */
-export function open(){let n=null;try{n=sessionStorage.getItem(NEXT);sessionStorage.removeItem(NEXT)}catch(e){}show(n==='rider'?'rider':'title')}
+export function open(){let n=null;try{n=sessionStorage.getItem(NEXT);sessionStorage.removeItem(NEXT)}catch(e){}show(duel.here?'duel':n==='rider'?'rider':'title')}

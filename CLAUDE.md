@@ -30,6 +30,7 @@
 - `scene.js`, `signs.js`, `crowd.js`, `floaters.js`, `powerups.js` (models), `particles.js`: the rest of what you see.
 - `physics.js`: `drive()`, physics for every boat. `pilot.js`: rival steering. `powers.js`: power-up effects, and `ODDS`, the chances by race position. `reel.js`: the spinning picker at the top. `surge.js`: the surge wave. `race.js`: reset, laps, finish.
 - `ghost.js`: records your race, replays the fastest one as a see-through boat, and works out the time gap.
+- `link.js`: packs a race into a challenge link (`#c=map.data`) and back. `duel` in `ghost.js` is the challenge being raced.
 - `step.js`: one 1/60 s tick. `camera.js`: `draw()`, camera and rendering. `hud.js`, `messages.js`, `standings.js`, `input.js`: interface.
 - `sound.js`: motor, water, crowd and effects. All made in code. `music.js`: plays two song clips from `src/audio/` (beat and chorus) plus claps made in code, and picks what plays each lap.
 
@@ -53,6 +54,7 @@
 - The best time is saved in localStorage as `bangka-best`. Keep the key.
 - The clips in `src/audio/` come from a song the owner says they have permission to use. Never commit the full song. The clips are cut to exact 1.6 s bars with 0.25 s of padding on both sides; `music.js` depends on that.
 - Connect new sounds to `bus` and music to `band`, not `master`, so the limiter and the volume settings work.
+- Challenge links store the rider and boat by their place in `RIDERS` and `HULLS`: add new ones at the end. Changing what a link holds needs a new `FORMAT` in `link.js`. Raising `V` makes old links show the broken link message.
 - The ghost is saved as `bangka-ghost`. Maps after the first add their id to both keys, and Time Trial adds `-trial` (`slot()` in `map.js`). Raise `V` in `ghost.js` when a track changes, or old ghosts drive through the new walls.
 
 ## Not verified
@@ -61,4 +63,4 @@ Frame rate on real phones. The game lowers its resolution when frames are slow, 
 
 ## Ideas not built yet
 
-Sharing a ghost by link (the local ghost is built), a batya boat, daily track and leaderboard, Rescue Run mode, roof jump ramps, currents, a closing floodgate.
+A batya boat, daily track and leaderboard, Rescue Run mode, roof jump ramps, currents, a closing floodgate.
