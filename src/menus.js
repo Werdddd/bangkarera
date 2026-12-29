@@ -113,7 +113,8 @@ $('pau').onclick=pause;$('resume').onclick=resume;$('restart').onclick=()=>begin
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 
 /* results */
-$('rematch').onclick=()=>begin();$('change').onclick=()=>{const d=duel.on;quit();show(d?'rider':'mode')};$('home').onclick=()=>{part();quit()};
+$('rematch').onclick=()=>begin();$('trytrial').onclick=()=>{save({kind:'trial'});go()};   // only Time Trial counts for the leaderboard
+$('change').onclick=()=>{const d=duel.on;quit();show(d?'rider':'mode')};$('home').onclick=()=>{part();quit()};
 
 /* keyboard: Escape goes back, arrows move between buttons */
 addEventListener('keydown',e=>{const s=screen();
