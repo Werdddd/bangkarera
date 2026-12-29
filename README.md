@@ -94,6 +94,16 @@ The live site counts visits with Vercel Web Analytics. It uses no cookies and se
 
 Nothing is counted when you run the game on your own computer.
 
+## Leaderboard
+
+Players can post a Time Trial from the results card. There is a top 10 for each map, for this week (from Monday, Philippine time) and for all time.
+
+`api/scores.js` runs on Vercel and keeps the times in an Upstash Redis database connected to the project. It replays every posted run and refuses one that skips a checkpoint, leaves the streets, or is faster than a boat can go. This stops simple cheating, not a determined programmer.
+
+To remove an entry, open the database on vercel.com under Storage, find the player's id by name in `bangka:who`, and delete that id from the map's list, for example `bangka:2:kaunlaran:all`, and from the list of the week.
+
+`npm run dev` has no server, so the leaderboard only works on the live site. `npm run build && python3 tests/scores.py` tests it with a stand-in database.
+
 ## Test
 
 ```bash

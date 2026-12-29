@@ -3,6 +3,7 @@
 // Format: rider, boat, mode, rivals, time and name, then x, z, angle and distance every STEP samples of the ghost.
 // Each value is stored as the difference from a straight-line guess, in as few bits as possible (Rice coding).
 const FORMAT=1,STEP=4,HZ=10,W=4,UNIT=[20,20,6,100],LONG=12,ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';   // UNIT: rounding, in hundredths
+export const TRACK=2;                                             // raise it when a track changes: old ghosts, links and leaderboards no longer fit
 export const MAXTIME=600,MAXNAME=10;
 export const cleanName=s=>[...String(s).normalize('NFC').replace(/[^\p{L}\p{N} .'-]/gu,'').replace(/\s+/g,' ').trim()].slice(0,MAXNAME).join('').trim();
 

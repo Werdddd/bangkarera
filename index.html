@@ -24,6 +24,7 @@
     <p id="badlink" role="status" hidden>That challenge link did not work. Ask your friend to send it again.</p>
     <button type="button" class="go" id="play" data-first>Play</button>
     <button type="button" class="wide" id="again" hidden><b>Same again</b><span id="againwhat"></span></button>
+    <button type="button" class="wide" data-open="scores">Leaderboard</button>
     <div class="pair"><button type="button" class="wide" data-open="controls">Controls</button><button type="button" class="wide" data-open="settings">Settings</button></div>
   </nav>
 </section>
@@ -113,7 +114,7 @@
 <section class="screen centre" id="s-results" hidden>
   <div class="card"><div class="big" id="total"></div><p id="best"></p><ol id="board"></ol><div id="laps"></div>
     <button type="button" class="go" id="rematch" data-first>Race again</button>
-    <button type="button" class="wide" id="dare">Challenge a friend</button>
+    <div class="pair flexible"><button type="button" class="wide" id="post" hidden>Post my time</button><button type="button" class="wide" id="dare">Challenge a friend</button></div>
     <div class="pair"><button type="button" class="wide" id="change">Change setup</button><button type="button" class="wide" id="home">Home</button></div></div>
 </section>
 
@@ -124,6 +125,24 @@
     <button type="button" class="go" id="duelgo" data-first>Race now</button>
     <div class="pair"><button type="button" class="wide" id="duelride">Choose rider</button><button type="button" class="wide" data-open="controls">Controls</button></div>
     <button type="button" class="wide" id="duelno">Not now</button></div>
+</section>
+
+<section class="screen dim centre" id="s-post" hidden>
+  <div class="card"><h2>Post your time</h2><p id="postwhere"></p>
+    <div class="beat"><span>Your time</span><b id="posttime"></b></div>
+    <label class="name"><span>Nickname. Everybody can see it</span><input type="text" id="racer" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
+    <p id="posted" role="status"></p>
+    <button type="button" class="go" id="postgo">Post my time</button>
+    <button type="button" class="wide" data-back>Back</button></div>
+</section>
+
+<section class="screen dim" id="s-scores" hidden>
+  <header><button type="button" class="back" data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><h2>Leaderboard</h2></header>
+  <div class="body"><div class="panel rows">
+    <div class="seg" id="scoremaps" role="group" aria-label="Barangay"></div>
+    <div class="seg" id="scorespan" role="group" aria-label="Which times"><button type="button" data-v="week">This week</button><button type="button" data-v="all">All time</button></div>
+    <ol id="scorelist"></ol><p id="scorenote" role="status"></p><p class="small">Best Time Trial of every racer. A new week starts on Monday.</p>
+  </div></div>
 </section>
 
 <section class="screen dim centre" id="s-dare" hidden>

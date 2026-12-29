@@ -163,7 +163,7 @@ a:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #duelwhat,#darewhere{color:#dbe8f8;margin-top:-6px}.beat{background:var(--pan);border-radius:12px;padding:8px}.beat span{display:block;font-size:14px;color:#cfe0f5}.beat b{font:400 32px/1.1 Bungee,Impact,sans-serif}
 .name{display:block;text-align:left}.name span{display:block;font-size:14px;color:#cfe0f5;margin-bottom:4px}.card input[type=text]{font:inherit;font-weight:700;width:100%;min-height:48px;border-radius:12px;border:2px solid #ffffff55;background:#fff8ea;color:var(--ink);padding:6px 14px;user-select:text;-webkit-user-select:text}
 #send:not([hidden])+#copy{background:var(--pan);color:#fff;font:700 16px Rubik,system-ui,sans-serif;box-shadow:none;border:2px solid #ffffff2e;min-height:48px}
-#sent{color:var(--yel);font-weight:700}#sent:empty{display:none}#localnote{font-size:14px;color:#cfe0f5}#badlink{background:var(--red);border-radius:12px;padding:8px 12px;text-align:center}
+#posted{color:var(--yel);font-weight:700}#posted:empty{display:none}#sent{color:var(--yel);font-weight:700}#sent:empty{display:none}#localnote{font-size:14px;color:#cfe0f5}#badlink{background:var(--red);border-radius:12px;padding:8px 12px;text-align:center}
 @media(max-height:480px){#s-duel .card,#s-dare .card{width:min(600px,100%);gap:8px;padding:12px}.face{display:none}.beat{display:flex;justify-content:center;align-items:center;gap:12px;padding:4px}.beat b{font-size:24px}}
 /* callouts stay above the middle of the screen, so the way ahead is clear. On tall phones they fit just under the map and place, and the pump countdown moves up beside the gauge */
 @media(max-aspect-ratio:4/5) and (max-width:600px){#msg{top:224px}#msg p{font-size:13px}#pumps{left:31px;top:89px;font-size:12px;padding:1px 7px}}
@@ -187,3 +187,11 @@ a:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
 /* on phones the gauge names only the level you are at, to keep the view clear */
 @media(max-width:600px),(max-height:480px){#tide span:not(.on){display:none}}
 .credit{text-align:center;margin:14px 0 4px}
+
+/* leaderboard */
+#scoremaps{flex-wrap:wrap;margin:6px 0 8px}#scorespan button,#scoremaps button{flex:1 1 auto}
+#scorelist{list-style:none;margin:12px 0 0;padding:0}#scorelist li{display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:10px;min-height:44px;font-weight:700}#scorelist li:nth-child(even){background:#ffffff0d}#scorelist .me{background:var(--yel)!important;color:#3a1503}#scorelist .apart{margin-top:10px}
+#scorelist img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--pan);flex:none}#scorelist img:not([src]){visibility:hidden}#scorelist .n{width:26px;text-align:right;font:400 17px/1 Bungee,Impact,sans-serif}#scorelist .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#scorelist .t{font-variant-numeric:tabular-nums}
+#scorenote{text-align:center;margin:14px 0;font-weight:700}#scorenote:empty{display:none}#s-scores .small{font-size:13px;color:#cfe0f5;text-align:center;margin:12px 0 4px}#postwhere{color:#dbe8f8;margin-top:-6px}#postgo:disabled{opacity:.6}
+.pair.flexible{display:flex;gap:10px}.pair.flexible>*{flex:1;width:auto}
+@media(max-height:480px){#total{font-size:26px}#s-results .card{gap:8px;padding:12px}#s-results .go{min-height:46px}}

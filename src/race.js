@@ -52,7 +52,7 @@ function finish(){const pl=place(),kind=SET.kind,key=slot('bangka-best',MAP,kind
   if(fresh)$('best').textContent+=first?'. Race again to chase your ghost.':'. Your ghost is now this run.';
   if(duel.on){const s=Math.abs(by),t=s<.1?s.toFixed(2):s.toFixed(1);$('total').textContent=by>0?'Panalo!':by<0?'Kulang pa!':'Tabla!';
     $('best').textContent=(by>0?`You beat ${duel.name} by ${t} s.`:by<0?`${duel.name} is still ahead by ${t} s.`:`You and ${duel.name} have the same time.`)+(rec?' That is a new best time for you.':'')}
-  $('dare').hidden=!canShare();$('dare').textContent=duel.on&&by>0?'Challenge them back':'Challenge a friend';
+  $('post').hidden=kind!=='trial'||!canShare();$('dare').hidden=!canShare();$('dare').textContent=duel.on&&by>0?'Challenge them back':'Challenge a friend';
   $('laps').innerHTML=state.laps.map((l,i)=>`<div>Lap ${i+1}<b>${fmt(l)}</b></div>`).join('');
   count('finish',MAP.id,kind);celebrate()}
 // intro: start with the opening shot. Restarting skips it

@@ -4,7 +4,7 @@ import {clamp,lerp,wrap} from './utils.js';
 import {state} from './state.js';
 import {LEN} from './track.js';
 import {slot,MAP,LINK} from './map.js';
-import {pack,unpack,MAXTIME} from './link.js';
+import {pack,unpack,MAXTIME,TRACK} from './link.js';
 import {SET,modeOf} from './settings.js';
 import {scene,cam} from './scene.js';
 import {waveY} from './waves.js';
@@ -14,8 +14,8 @@ import {HULLS} from './hulls.js';
 
 /* ---------- ghost: your fastest recorded race, replayed as a see-through boat ---------- */
 // Saved as {v,time,d}. d holds x, z, angle and distance covered (all times 100), ten times a second.
-// Raise V when the track changes, so old ghosts do not drive through the new walls.
-const V=2,HZ=10,W=4;
+// Raise TRACK in link.js when the track changes, so old ghosts do not drive through the new walls.
+const V=TRACK,HZ=10,W=4;
 let ghost=null,mine=null,run=null,rec=[],seek=0,key='';               // ghost: the one you race. mine: your own best. run: the race you just finished
 
 function ready(g){                                               // check a saved ghost and prepare the distances for gap()
@@ -30,7 +30,8 @@ else if(location.hash.startsWith('#c='))duel.broken=true;
 export function endDuel(){duel.on=duel.here=duel.broken=false;if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
 export const canShare=()=>!!run&&run.time<=MAXTIME;
 export const runInfo=()=>run;
-export const challengeLink=name=>location.origin+location.pathname+'#c='+MAP.id+'.'+pack({...run,track:V,name,map:MAP.id,rider:RIDERS.findIndex(r=>r.id===run.rider),hull:HULLS.findIndex(h=>h.id===run.hull)});
+export const packRun=name=>pack({...run,track:V,name,map:MAP.id,rider:RIDERS.findIndex(r=>r.id===run.rider),hull:HULLS.findIndex(h=>h.id===run.hull)});
+export const challengeLink=name=>location.origin+location.pathname+'#c='+MAP.id+'.'+packRun(name);
 const sample=prog=>rec.push(...[state.b.x,state.b.z,state.b.a,prog].map(v=>Math.round(v*100)));
 export const ghostTime=()=>ghost?.time,ownTime=()=>mine?.time;
 export function resetGhost(){                                    // each mode has its own ghost, and Practice has none

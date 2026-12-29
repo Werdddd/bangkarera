@@ -16,6 +16,7 @@ import {MAXNAME,cleanName} from './link.js';
 import {count} from './visits.js';
 import {skipParty} from './party.js';
 import {skipCoach} from './coach.js';
+import './scores.js';
 import {ICON,LABEL,NOTE,KINDS} from './powerups.js';
 
 /* ---------- everything you can press outside the race ---------- */
@@ -75,14 +76,15 @@ const link=()=>{const n=cleanName($('myname').value);try{localStorage.setItem(NA
 const told=t=>$('sent').textContent=t;
 on('dare',()=>{$('daretime').textContent=fmt(runInfo().time);$('darewhere').textContent=`${MAP.name} · ${modeOf(runInfo().kind).name}`;$('rawlink').hidden=true;told('')});
 $('dare').onclick=()=>show('dare');
+on('results',()=>from='results');
 $('send').onclick=async()=>{const url=link();try{await navigator.share({title:'Bangkarera',text,url});told('Sent!')}catch(e){if(e.name!=='AbortError')$('copy').click()}};
 $('copy').onclick=async()=>{const url=link();try{await navigator.clipboard.writeText(text+' '+url);told('Copied. Paste it in a chat.')}catch(e){const r=$('rawlink');r.hidden=false;r.value=url;r.focus();r.select();told('Copy this link and paste it in a chat.')}};
 $('myname').onkeydown=e=>{if(e.code==='Enter')e.target.blur()};
 function go(){leaveGarage();audio();save({raced:true});begin(true)}
 
 /* back buttons: each screen knows where it came from */
-const BACK={mode:'title',map:'mode',rider:'map',boat:'rider',dare:'results'};let from='title';
-const back=()=>{const s=screen();if(s==='controls'||s==='settings')show(from);else if(s==='rider'&&duel.on)show('duel');else if(BACK[s])show(BACK[s])};
+const BACK={mode:'title',map:'mode',rider:'map',boat:'rider',dare:'results',post:'results'};let from='title';
+const back=()=>{const s=screen();if(s==='controls'||s==='settings'||s==='scores')show(from);else if(s==='rider'&&duel.on)show('duel');else if(BACK[s])show(BACK[s])};
 for(const b of document.querySelectorAll('[data-back]'))b.onclick=back;
 for(const b of document.querySelectorAll('[data-open]'))b.onclick=()=>{from=screen();show(b.dataset.open)};
 

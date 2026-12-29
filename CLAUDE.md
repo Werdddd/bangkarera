@@ -37,6 +37,7 @@
 - `particles.js`: `puff()`, `burst()`, `confetti()`: spray that stretches the way it flies. `wake.js`: the foam trail behind each boat.
 - `hazards.js`: refrigerators (lap 1), a jeepney adrift (lap 2), a barge (lap 3): where they float, how they move, and `around()`, how rivals avoid them.
 - `party.js`: the finish. Slow motion (`state.pace`), the crowd on bamboo walkways, the podium (`state.stage` holds its camera), then the results card. `dancer()` in `boats.js` makes a standing rider.
+- `scores.js`: the leaderboard screens and posting a time. `../api/scores.js`: the function on Vercel that checks runs (`honest()`) and keeps them in Upstash Redis. It uses `src/link.js` and `src/maps.json`, so keep `link.js` free of browser code. A player is a random id in `bangka-player`; never send it to other players.
 - `visits.js`: `count()`, visits and races for Vercel Web Analytics, only on the live site. Challenge links hold names, so it sends only the path, never the address after `?` or `#`.
 - `step.js`: one 1/60 s tick. `camera.js`: `draw()`, camera and rendering. `hud.js`, `messages.js`, `standings.js`, `input.js`: interface.
 - `sound.js`: motor, water, crowd and effects. All made in code. `music.js`: plays two song clips from `src/audio/` (beat and chorus) plus claps made in code, and picks what plays each lap.
@@ -66,8 +67,8 @@
 - The best time is saved in localStorage as `bangka-best`. Keep the key.
 - The clips in `src/audio/` come from a song the owner says they have permission to use. Never commit the full song. The clips are cut to exact 1.6 s bars with 0.25 s of padding on both sides; `music.js` depends on that.
 - Connect new sounds to `bus` and music to `band`, not `master`, so the limiter and the volume settings work.
-- Challenge links store the rider and boat by their place in `RIDERS` and `HULLS`: add new ones at the end. Changing what a link holds needs a new `FORMAT` in `link.js`. Raising `V` makes old links show the broken link message.
-- The ghost is saved as `bangka-ghost`. Maps after the first add their id to both keys, and Time Trial adds `-trial` (`slot()` in `map.js`). Raise `V` in `ghost.js` when a track changes, or old ghosts drive through the new walls.
+- Challenge links store the rider and boat by their place in `RIDERS` and `HULLS`: add new ones at the end. Changing what a link holds needs a new `FORMAT` in `link.js`. Raising `TRACK` makes old links show the broken link message.
+- The ghost is saved as `bangka-ghost`. Maps after the first add their id to both keys, and Time Trial adds `-trial` (`slot()` in `map.js`). Raise `TRACK` in `link.js` when a track changes, or old ghosts drive through the new walls. That also starts a new leaderboard.
 
 - The weather is only for the eyes and ears. It must never change how boats move.
 - Hazards move by the race clock alone (`state.time`), never by chance, so Time Trial and challenges are the same for everybody. They pick their own place on each map, and `squeeze()` keeps them from pinning a boat to a wall.
@@ -75,10 +76,12 @@
 - Lightning must respect the Lightning flashes setting and reduced motion.
 - Slow motion uses 1/240 s steps, so it stays smooth. Races always use 1/60 s.
 
+- Run `python3 tests/scores.py` after changing boat speed, the track, `link.js` or `api/`: faster boats need new limits in `honest()`.
+
 ## Not verified
 
 Frame rate on real phones. The game lowers its resolution when frames are slow, but nobody has measured it on a budget Android.
 
 ## Ideas not built yet
 
-A batya boat, daily track and leaderboard, Rescue Run mode, roof jump ramps, currents, a closing floodgate.
+A batya boat, daily track, Rescue Run mode, roof jump ramps, currents, a closing floodgate.

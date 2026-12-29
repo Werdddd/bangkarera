@@ -11,7 +11,7 @@ export function save(change){Object.assign(SET,change);try{localStorage.setItem(
 // solo: no rivals. laps: false means it never ends. boxes: power-ups on the water. ghost: your best run races along
 export const MODES=[
   {id:'race',name:'Race',tag:'Karera',note:'Three laps against Totoy, Bangga and Tsamba, with power-ups.',solo:false,laps:true,boxes:true,ghost:true},
-  {id:'trial',name:'Time Trial',tag:'Habulan',note:'Three laps alone against the clock and your own ghost.',solo:true,laps:true,boxes:false,ghost:true},
+  {id:'trial',name:'Time Trial',tag:'Habulan',note:'Three laps alone against the clock and your ghost. Get on the leaderboard!',solo:true,laps:true,boxes:false,ghost:true},
   {id:'practice',name:'Practice',tag:'Ensayo',note:'No clock and no rivals. A coach shows you each move.',solo:true,laps:false,boxes:true,ghost:false}];
 export const modeOf=id=>MODES.find(m=>m.id===id)||MODES[0];
 SET.kind=modeOf(SET.kind).id;
