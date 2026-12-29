@@ -37,6 +37,7 @@
 - `particles.js`: `puff()`, `burst()`, `confetti()`: spray that stretches the way it flies. `wake.js`: the foam trail behind each boat.
 - `hazards.js`: refrigerators (lap 1), a jeepney adrift (lap 2), a barge (lap 3): where they float, how they move, and `around()`, how rivals avoid them.
 - `party.js`: the finish. Slow motion (`state.pace`), the crowd on bamboo walkways, the podium (`state.stage` holds its camera), then the results card. `dancer()` in `boats.js` makes a standing rider.
+- `visits.js`: `count()`, visits and races for Vercel Web Analytics, only on the live site. Challenge links hold names, so it sends only the path, never the address after `?` or `#`.
 - `step.js`: one 1/60 s tick. `camera.js`: `draw()`, camera and rendering. `hud.js`, `messages.js`, `standings.js`, `input.js`: interface.
 - `sound.js`: motor, water, crowd and effects. All made in code. `music.js`: plays two song clips from `src/audio/` (beat and chorus) plus claps made in code, and picks what plays each lap.
 

@@ -13,6 +13,7 @@ import {audio,volumes,tone} from './sound.js';
 import {begin,quit,skipIntro} from './race.js';
 import {duel,endDuel,dressDuel,challengeLink,runInfo} from './ghost.js';
 import {MAXNAME,cleanName} from './link.js';
+import {count} from './visits.js';
 import {skipParty} from './party.js';
 import {skipCoach} from './coach.js';
 import {ICON,LABEL,NOTE,KINDS} from './powerups.js';
@@ -127,4 +128,4 @@ for(const t of['pointerdown','keydown'])addEventListener(t,()=>audio(),{passive:
 $('coachskip').onclick=()=>{skipCoach();$('coachskip').blur()};
 
 /* where to start: the title, or the step after a map change */
-export function open(){let n=null;try{n=sessionStorage.getItem(NEXT);sessionStorage.removeItem(NEXT)}catch(e){}show(duel.here?'duel':n==='rider'?'rider':'title')}
+export function open(){if(duel.here)count('challenge',MAP.id);let n=null;try{n=sessionStorage.getItem(NEXT);sessionStorage.removeItem(NEXT)}catch(e){}show(duel.here?'duel':n==='rider'?'rider':'title')}

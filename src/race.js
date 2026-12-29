@@ -17,6 +17,7 @@ import {stopReel} from './reel.js';
 import {startCoach} from './coach.js';
 import {STATION} from './station.js';
 import {byItself} from './pumps.js';
+import {count} from './visits.js';
 import {celebrate,endParty} from './party.js';
 import {clearHazards} from './hazards.js';
 import {resetGhost,saveGhost,ownTime,canShare,duel} from './ghost.js';
@@ -53,9 +54,9 @@ function finish(){const pl=place(),kind=SET.kind,key=slot('bangka-best',MAP,kind
     $('best').textContent=(by>0?`You beat ${duel.name} by ${t} s.`:by<0?`${duel.name} is still ahead by ${t} s.`:`You and ${duel.name} have the same time.`)+(rec?' That is a new best time for you.':'')}
   $('dare').hidden=!canShare();$('dare').textContent=duel.on&&by>0?'Challenge them back':'Challenge a friend';
   $('laps').innerHTML=state.laps.map((l,i)=>`<div>Lap ${i+1}<b>${fmt(l)}</b></div>`).join('');
-  celebrate()}
+  count('finish',MAP.id,kind);celebrate()}
 // intro: start with the opening shot. Restarting skips it
-export function begin(intro){audio();reset();for(const k in input)input[k]=0;state.snap=true;show('race');
+export function begin(intro){audio();reset();count('play',MAP.id,SET.kind);for(const k in input)input[k]=0;state.snap=true;show('race');
   if(intro===true){state.mode='intro';state.intro=0;say(MAP.name,(duel.on?'vs '+duel.name:modeOf(SET.kind).name)+(SET.kind==='practice'?'':' · 3 laps'),INTRO)}else countIn()}
 export function skipIntro(){if(state.mode==='intro')state.intro=99}
 export function countIn(){state.mode='count';state.count=3.01;state.view=null;state.snap=true;tone(330,330,.18);

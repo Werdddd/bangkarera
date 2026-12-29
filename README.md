@@ -83,6 +83,17 @@ Streets and building outlines are real, from OpenStreetMap. Streets are widened 
 
 Map data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright). To rebuild it, run `python3 tools/build_map.py`.
 
+## See who plays
+
+The live site counts visits with Vercel Web Analytics. It uses no cookies and sends no names. Open the project on vercel.com and choose Analytics. The Pages list shows more than visits:
+
+- `/`: somebody opened the game
+- `/play/kaunlaran/race`: a race started, with the map and mode
+- `/finish/kaunlaran/race`: a race finished
+- `/challenge/kaunlaran`: somebody opened a friend's challenge link
+
+Nothing is counted when you run the game on your own computer.
+
 ## Test
 
 ```bash

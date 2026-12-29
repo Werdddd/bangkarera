@@ -1,4 +1,7 @@
 import {fail} from './dom.js';
+import {startCounting} from './visits.js';
+
+startCounting();
 
 // The game modules build the scene as they load, so load them only once there is a renderer.
 (async()=>{
